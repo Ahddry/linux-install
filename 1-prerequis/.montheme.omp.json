@@ -217,21 +217,24 @@
           "type": "kubectl"
         },
         {
-          "background": "#f36943",
+          "background": "#b8e994",
           "background_templates": [
             "{{if eq \"Charging\" .State.String}}#b8e994{{end}}",
-            "{{if eq \"Discharging\" .State.String}}#fff34e{{end}}",
-            "{{if eq \"Full\" .State.String}}#33DD2D{{end}}"
+            "{{if eq \"Discharging\" .State.String}}#c5f0fe{{end}}",
+            "{{if eq \"Not_charging\" .State.String}}#ff905d{{end}}",
+            "{{if eq \"Full\" .State.String}}#2fb580{{end}}"
           ],
           "foreground": "#262626",
-          "invert_powerline": true,
           "powerline_symbol": "\ue0b2",
           "properties": {
-            "charged_icon": "\uf240 ",
-            "charging_icon": "\uf1e6 ",
-            "discharging_icon": "\ue234 "
+            "charged_icon": "\udb80\udc82 ",
+            "charging_icon": "\udb80\udc84 ",
+            "discharging_icon": "\udb80\udc7d ",
+            "not_charging_icon": "\udb80\udc84 "
           },
-          "style": "powerline",
+          "style": "diamond",
+          "leading_diamond": " \ue0b6",
+          "trailing_diamond": "\ue0b4 ",
           "template": " {{ if not .Error }}{{ .Icon }}{{ .Percentage }}{{ end }}{{ .Error }}\uf295 ",
           "type": "battery"
         },
