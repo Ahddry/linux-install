@@ -78,11 +78,11 @@
       "segments": [
         {
           "background": "#303030",
-          "foreground": "#3C873A",
+          "foreground": "#84bf08",
           "leading_diamond": "\ue0b6",
           "properties": {
             "fetch_package_manager": true,
-            "npm_icon": " <#cc3a3a>\ue5fa</> ",
+            "npm_icon": " <#cd3e3d>\ue5fa</> ",
             "yarn_icon": " <#348cba>\ue6a7</>"
           },
           "style": "diamond",
@@ -109,11 +109,11 @@
           "type": "java"
         },
         {
-          "background": "#0e0e0e",
-          "foreground": "#0d6da8",
+          "background": "#6e2780",
+          "foreground": "#ffffff",
           "leading_diamond": "\ue0b6",
           "style": "diamond",
-          "template": "\ue77f {{ if .Unsupported }}\uf071{{ else }}{{ .Full }}{{ end }}",
+          "template": "\udb80\udf1b {{ if .Unsupported }}\uf071{{ else }}{{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
           "type": "dotnet"
         },
@@ -227,10 +227,10 @@
           "foreground": "#262626",
           "powerline_symbol": "\ue0b2",
           "properties": {
-            "charged_icon": "\udb80\udc82 ",
-            "charging_icon": "\udb80\udc84 ",
-            "discharging_icon": "\udb80\udc7d ",
-            "not_charging_icon": "\udb80\udc84 "
+            "charged_icon": "\uf240 ",
+            "charging_icon": "\ueea1 ",
+            "discharging_icon": "\uf242 ",
+            "not_charging_icon": "\ueea1 "
           },
           "style": "diamond",
           "leading_diamond": " \ue0b6",
