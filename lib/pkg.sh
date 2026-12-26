@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Installer backends. Each backend provides two functions:
+#   pkg_<method>_installed TARGET   -> 0 when already present (read-only)
+#   pkg_<method>_install   TARGET   -> performs the installation
+# To support another platform later, add a backend here (for example dnf)
+# and map it in detect_family; modules and manifests stay unchanged.
+
+# Avoid Homebrew telemetry calls, even for read-only queries.
+export HOMEBREW_NO_ANALYTICS=1
+
+# Run a command, honouring --dry-run. Output goes to a log file and is shown
+# only on failure, so errors are never hidden.
+# Usage: run_logged description command [args...]
+run_logged() {
+    local description="$1"
+    shift
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        log_info "[dry-run] $*"
+        return 0
+    fi
+    local logfile
+    logfile=$(mktemp "${TMPDIR:-/tmp}/linux-install.XXXXXX")
+    log_debug "exec: $*"
+    if "$@" >"$logfile" 2>&1; then
+        rm -f "$logfile"
+        return 0
+    fi
+    log_error "Échec : ${description}"
+    tail -n 20 "$logfile" >&2
+    log_error "Journal complet : ${logfile}"
+    return 1
+}
+
+# Locate the Homebrew executable (Linuxbrew default locations).
+# Prints the path, or nothing when absent.
+brew_bin() {
+    local candidate
+    for candidate in /home/linuxbrew/.linuxbrew/bin/brew "$HOME/.linuxbrew/bin/brew"; do
+        if [[ -x "$candidate" ]]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    command -v brew || true
+}
+
+# --- apt ----------------------------------------------------------------
+
+# Check whether every listed Debian package is installed.
+pkg_apt_installed() {
+    local package
+    for package in $1; do
+        dpkg -s "$package" >/dev/null 2>&1 || return 1
+    done
+}
+
+# Install Debian packages (target may hold several space-separated names).
+pkg_apt_install() {
+    # shellcheck disable=SC2086  # word splitting of the target is intended
+    run_logged "apt install $1" sudo apt-get install -y $1
+}
+
+# --- brew ---------------------------------------------------------------
+
+# Check whether a Homebrew formula is installed.
+pkg_brew_installed() {
+    local brew
+    brew=$(brew_bin)
+    # Strip the tap prefix ("owner/tap/name" -> "name") for the lookup.
+    [[ -n "$brew" ]] && "$brew" list --formula "${1##*/}" >/dev/null 2>&1
+}
+
+# Install a Homebrew formula. Target may be "tap/name" (auto-tapped by brew).
+pkg_brew_install() {
+    local brew
+    brew=$(brew_bin)
+    if [[ -z "$brew" ]]; then
+        [[ "${DRY_RUN:-0}" == "1" ]] || die "Homebrew introuvable (lancer le bootstrap d'abord)"
+        brew="brew"
+    fi
+    run_logged "brew install $1" "$brew" install "$1"
+}
+
+# --- cask (Homebrew casks that ship Linux builds) ----------------------
+
+# Check whether a Homebrew cask is installed.
+pkg_cask_installed() {
+    local brew
+    brew=$(brew_bin)
+    [[ -n "$brew" ]] && "$brew" list --cask "${1##*/}" >/dev/null 2>&1
+}
+
+# Install a Homebrew cask (only casks with a Linux variation work).
+pkg_cask_install() {
+    local brew
+    brew=$(brew_bin)
+    if [[ -z "$brew" ]]; then
+        [[ "${DRY_RUN:-0}" == "1" ]] || die "Homebrew introuvable (lancer le bootstrap d'abord)"
+        brew="brew"
+    fi
+    run_logged "brew install --cask $1" "$brew" install --cask "$1"
+}
+
+# --- uv (Python tools, replaces pip/pipx) -------------------------------
+
+# Check whether a uv tool is installed.
+pkg_uv_installed() {
+    command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | awk '{print $1}' | grep -qxF -- "$1"
+}
+
+# Install a Python CLI as an isolated uv tool.
+pkg_uv_install() {
+    if ! command -v uv >/dev/null 2>&1 && [[ "${DRY_RUN:-0}" != "1" ]]; then
+        die "uv est requis pour installer '$1' (ajouter uv à la sélection)"
+    fi
+    run_logged "uv tool install $1" uv tool install "$1"
+}
+
+# --- bun (JavaScript tools, replaces npm -g) ----------------------------
+
+# Check whether a global bun package is installed.
+pkg_bun_installed() {
+    command -v bun >/dev/null 2>&1 && bun pm ls -g 2>/dev/null | grep -qF -- "── $1@"
+}
+
+# Install a JavaScript CLI globally with bun.
+pkg_bun_install() {
+    if ! command -v bun >/dev/null 2>&1 && [[ "${DRY_RUN:-0}" != "1" ]]; then
+        die "bun est requis pour installer '$1' (ajouter bun à la sélection)"
+    fi
+    run_logged "bun add -g $1" bun add -g "$1"
+}
+
+# --- bootstrap (base tools installed by --bootstrap, display only) ------
+
+# Base tools are always considered present: --bootstrap installs them.
+pkg_bootstrap_installed() { return 0; }
+
+# Never called through the menu (install_selection skips these entries).
+pkg_bootstrap_install() { return 0; }
+
+# --- dispatcher ---------------------------------------------------------
+
+# Install one manifest entry, skipping it when already present.
+# Usage: pkg_install METHOD TARGET
+# Returns 0 on success or skip, 1 on failure, 2 on unknown method.
+pkg_install() {
+    local method="$1" target="$2"
+    if ! declare -F "pkg_${method}_install" >/dev/null; then
+        log_error "Méthode d'installation inconnue : ${method}"
+        return 2
+    fi
+    if "pkg_${method}_installed" "$target"; then
+        log_debug "${target} déjà installé (${method})"
+        return 0
+    fi
+    "pkg_${method}_install" "$target"
+}
+
+# --- flatpak (sandboxed desktop apps) -----------------------------------
+
+# Check whether a Flatpak application is installed.
+pkg_flatpak_installed() {
+    command -v flatpak >/dev/null 2>&1 && flatpak info "$1" >/dev/null 2>&1
+}
+
+# Install a Flathub application for the current user (no sudo for the app).
+pkg_flatpak_install() {
+    if ! command -v flatpak >/dev/null 2>&1; then
+        pkg_apt_install flatpak || return 1
+    fi
+    run_logged "flathub remote" flatpak --user remote-add --if-not-exists \
+        flathub https://dl.flathub.org/repo/flathub.flatpakrepo || return 1
+    run_logged "flatpak install $1" flatpak --user install -y flathub "$1"
+}
+
+# --- bin (scripts of this repository, symlinked into ~/.local/bin) -------
+
+# Check whether a repository script is linked in ~/.local/bin.
+pkg_bin_installed() { [[ -L "$HOME/.local/bin/$1" ]]; }
+
+# Link bin/<name> of this repository into ~/.local/bin.
+pkg_bin_install() {
+    [[ -f "$ROOT_DIR/bin/$1" ]] || die "Script introuvable : bin/$1"
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        log_info "[dry-run] ln -s bin/$1 ~/.local/bin/$1"
+        return 0
+    fi
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$ROOT_DIR/bin/$1" "$HOME/.local/bin/$1"
+}
+
+# --- recipe (custom multi-step installs, see lib/recipes.sh) ------------
+
+# Check a recipe through its recipe_<name>_installed function.
+pkg_recipe_installed() { "recipe_${1}_installed"; }
+
+# Run a recipe through its recipe_<name>_install function.
+pkg_recipe_install() { "recipe_${1}_install"; }

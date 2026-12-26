@@ -1,0 +1,10 @@
+# id|method|target|conditions|description
+#! Langages et runtimes
+gcc|apt|build-essential||Compilateurs C/C++ et outils de build
+dotnet|recipe|dotnet||SDK .NET 10 (LTS)
+openjdk|recipe|openjdk||OpenJDK 25 (LTS)
+go|brew|go||Langage Go
+ruby|brew|ruby||Langage Ruby
+rust|recipe|rust||Rust via rustup (toolchains multiples)
+node|brew|node||Node.js (Homebrew, dernière version)
+n|recipe|n||Gestionnaire de versions Node.js (via bun, préfixe ~/.n)

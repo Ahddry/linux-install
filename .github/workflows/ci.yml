@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  lint-and-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: sudo apt-get install -y shellcheck && shellcheck install.sh lib/*.sh bin/* tests/*.sh
+      - name: Manifest consistency (4 environments)
+        run: |
+          for w in 0 1; do for g in 0 1; do
+            FORCE_WSL=$w FORCE_GUI=$g ./tests/check-manifests.sh
+          done; done
+      - name: Dry run
+        run: ./install.sh --list && ./install.sh --dry-run --yes --only fd,zoxide

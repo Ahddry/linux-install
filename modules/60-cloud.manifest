@@ -1,0 +1,7 @@
+# id|method|target|conditions|description
+#! Cloud et infrastructure
+aws-cli|brew|awscli||AWS CLI v2
+azure-cli|uv|azure-cli||Azure CLI (PyPI, isolé par uv)
+gcloud|recipe|gcloud||Google Cloud CLI (dépôt officiel)
+terraform|brew|hashicorp/tap/terraform||Terraform (tap HashiCorp)
+vault|brew|hashicorp/tap/vault||HashiCorp Vault (CLI)
