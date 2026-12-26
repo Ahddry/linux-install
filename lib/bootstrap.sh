@@ -107,6 +107,7 @@ EOF
 typeset -U path PATH
 path=("$HOME/.local/bin" "$HOME/.bun/bin" $path)
 EOF
+    shellrc_install_static
     shellrc_ensure_block
 }
 

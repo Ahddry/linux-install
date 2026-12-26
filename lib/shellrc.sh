@@ -62,3 +62,22 @@ shellrc_write_fragment() {
     cat >"${dir}/${name}.zsh"
     log_debug "fragment écrit : ${dir}/${name}.zsh"
 }
+
+# Copy the static zsh fragments (config/zsh) and the Oh My Posh theme
+# (config/oh-my-posh) of this repository to their user locations. Existing
+# files with the same name are overwritten: edit the repository, not the copies.
+shellrc_install_static() {
+    local dir theme_dir file
+    dir=$(shellrc_fragment_dir)
+    theme_dir="${XDG_CONFIG_HOME:-$HOME/.config}/oh-my-posh"
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        log_info "[dry-run] copier config/zsh/*.zsh vers ${dir} et le thème vers ${theme_dir}"
+        return 0
+    fi
+    mkdir -p "$dir" "$theme_dir"
+    for file in "$ROOT_DIR"/config/zsh/*.zsh; do
+        install -m 0644 "$file" "$dir/$(basename "$file")"
+        log_debug "fragment copié : $(basename "$file")"
+    done
+    install -m 0644 "$ROOT_DIR/config/oh-my-posh/montheme.omp.json" "$theme_dir/montheme.omp.json"
+}

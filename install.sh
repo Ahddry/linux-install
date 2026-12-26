@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Single entry point of the Linux environment installer.
-# Usage: ./install.sh [--bootstrap | --upgrade | --list] [--dry-run] [--yes]
+# Usage: ./install.sh [--bootstrap | --upgrade | --shell-config | --list] [--dry-run] [--yes]
 #                     [--verbose] [--only id1,id2] [--profile name]
 set -euo pipefail
 
@@ -42,6 +42,7 @@ Sans option : menu interactif (fzf) pour choisir les outils à installer.
 
   --bootstrap       prépare la machine (apt, Homebrew, fzf, uv, bun, zsh)
   --upgrade         met à jour apt, Homebrew, uv et bun
+  --shell-config    réinstalle la configuration zsh et le thème du prompt
   --list            affiche les outils disponibles pour cet environnement
   --only a,b        installe uniquement ces identifiants (sans menu)
   --profile nom     installe la liste profiles/<nom>.list (sans menu)
@@ -60,6 +61,7 @@ parse_args() {
             --list) ACTION="list" ;;
             --bootstrap) ACTION="bootstrap" ;;
             --upgrade) ACTION="upgrade" ;;
+            --shell-config) ACTION="shell-config" ;;
             --dry-run) DRY_RUN=1 ;;
             --yes | -y) ASSUME_YES=1 ;;
             --verbose | -v) VERBOSE=1 ;;
@@ -165,6 +167,12 @@ main() {
             ;;
         upgrade)
             upgrade_all
+            return 0
+            ;;
+        shell-config)
+            shellrc_install_static
+            shellrc_ensure_block
+            log_ok "Configuration zsh installée : ouvrir un nouveau terminal"
             return 0
             ;;
     esac
