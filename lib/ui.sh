@@ -35,7 +35,7 @@ ui_select_ids() {
 
     selection=$(fzf --multi --ansi --no-sort --delimiter=$'\t' --with-nth=2 \
         --layout=reverse --height=100% --border=rounded \
-        --prompt='Filtre > ' --marker='✔' --pointer='▶' --color='pointer:#2fb580' \
+        --prompt='Filtre > ' --marker='✔' --pointer='▶' --color='pointer:#2fb580,marker:#2fb580,header:#2fb580' \
         --header=$'Tab : cocher / décocher   Ctrl-A : tout cocher   Ctrl-D : tout décocher\nEntrée : valider   Échap : annuler   (taper pour filtrer)' \
         --bind='ctrl-a:select-all,ctrl-d:deselect-all' \
         --preview="bash '${ROOT_DIR}/lib/preview.sh' {1} '${meta}' '${ROOT_DIR}/modules/details.txt'" \
