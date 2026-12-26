@@ -36,6 +36,7 @@ Sans option, `./install.sh` ouvre un menu fzf :
 - sélection multiple avec `Tab`, tout sélectionner avec `Ctrl-A`, tout désélectionner avec `Ctrl-D`, validation avec `Entrée` ;
 - les outils sont groupés par catégorie ;
 - le volet de droite affiche la description détaillée de l'outil sous le curseur (`modules/details.txt`) ;
+- une pastille verte `●` devant le nom indique un outil déjà installé (état lu une seule fois par gestionnaire à l'ouverture du menu ; les plugins zsh n'ont pas de pastille) ;
 - les outils du socle, installés par `--bootstrap`, sont affichés en grisé en haut de la liste et ne sont pas sélectionnables.
 
 Une confirmation est demandée avant l'installation.

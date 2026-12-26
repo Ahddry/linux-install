@@ -16,10 +16,13 @@ ui_select_ids() {
     # 24-bit colours: dim text #a8a8a8, category titles #ffca5d.
     local bold=$'\033[1m' dim=$'\033[38;2;168;168;168m' accent=$'\033[38;2;255;202;93m' reset=$'\033[0m'
     local menu meta selection line i last_category=""
+    local green=$'\033[38;2;47;181;128m' mark installed
+    log_info "Analyse des outils déjà installés..."
+    pkg_snapshot_build
     menu=$(mktemp "${TMPDIR:-/tmp}/menu.XXXXXX")
     meta=$(mktemp "${TMPDIR:-/tmp}/meta.XXXXXX")
 
-    # menu: "id<TAB>displayed line" ; meta: "id<TAB>category<TAB>method<TAB>target<TAB>description"
+    # menu: "id<TAB>displayed line" ; meta: "id<TAB>category<TAB>method<TAB>target<TAB>description<TAB>installed(0/1)"
     for i in "${!M_ID[@]}"; do
         if [[ "${M_CATEGORY[$i]}" != "$last_category" ]]; then
             last_category="${M_CATEGORY[$i]}"
@@ -28,15 +31,22 @@ ui_select_ids() {
         if [[ "${M_METHOD[$i]}" == "bootstrap" ]]; then
             printf '%s\t  %s· %-24s %s%s\n' "${M_ID[$i]}" "$dim" "${M_ID[$i]}" "${M_DESC[$i]}" "$reset" >>"$menu"
         else
-            printf '%s\t  %s%-26s%s %s%s%s\n' "${M_ID[$i]}" "$bold" "${M_ID[$i]}" "$reset" "$dim" "${M_DESC[$i]}" "$reset" >>"$menu"
+            if pkg_snapshot_installed "${M_METHOD[$i]}" "${M_TARGET[$i]}"; then
+                mark="${green}●${reset}"
+            else
+                mark=" "
+            fi
+            printf '%s\t %s %s%-26s%s %s%s%s\n' "${M_ID[$i]}" "$mark" "$bold" "${M_ID[$i]}" "$reset" "$dim" "${M_DESC[$i]}" "$reset" >>"$menu"
         fi
-        printf '%s\t%s\t%s\t%s\t%s\n' "${M_ID[$i]}" "${M_CATEGORY[$i]}" "${M_METHOD[$i]}" "${M_TARGET[$i]}" "${M_DESC[$i]}" >>"$meta"
+        installed=0
+        [[ "${M_METHOD[$i]}" != "bootstrap" ]] && pkg_snapshot_installed "${M_METHOD[$i]}" "${M_TARGET[$i]}" && installed=1
+        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${M_ID[$i]}" "${M_CATEGORY[$i]}" "${M_METHOD[$i]}" "${M_TARGET[$i]}" "${M_DESC[$i]}" "$installed" >>"$meta"
     done
 
     selection=$(fzf --multi --ansi --no-sort --delimiter=$'\t' --with-nth=2 \
         --layout=reverse --height=100% --border=rounded \
         --prompt='Filtre > ' --marker='✔' --pointer='▶' --color='pointer:#2fb580,marker:#2fb580,header:#2fb580' \
-        --header=$'Tab : cocher / décocher   Ctrl-A : tout cocher   Ctrl-D : tout décocher\nEntrée : valider   Échap : annuler   (taper pour filtrer)' \
+        --header=$'Tab : cocher / décocher   Ctrl-A : tout cocher   Ctrl-D : tout décocher\nEntrée : valider   Échap : annuler   ● : déjà installé   (taper pour filtrer)' \
         --bind='ctrl-a:select-all,ctrl-d:deselect-all' \
         --preview="bash '${ROOT_DIR}/lib/preview.sh' {1} '${meta}' '${ROOT_DIR}/modules/details.txt'" \
         --preview-window='right,50%,wrap,border-left' <"$menu") || true
