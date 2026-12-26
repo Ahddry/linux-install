@@ -1,7 +1,0 @@
-# id|method|target|conditions|description
-semgrep|brew|semgrep||Analyse statique de code
-bearer|brew|bearer/tap/bearer||Analyse statique, données sensibles
-dependency-check|brew|dependency-check||OWASP Dependency-Check (SCA)
-cdxgen|bun|@cyclonedx/cdxgen||Génération de SBOM CycloneDX
-trivy|brew|trivy||Scanner de vulnérabilités (images, dépôts, IaC)
-vault|brew|hashicorp/tap/vault||HashiCorp Vault (CLI)

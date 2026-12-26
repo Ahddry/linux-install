@@ -1,0 +1,5 @@
+# id|method|target|conditions|description
+docker|recipe|docker|!wsl|Docker Engine + Compose (dépôt officiel)
+kubectl|brew|kubernetes-cli|!wsl|CLI Kubernetes
+sqlite|brew|sqlite||SQLite
+mongosh|brew|mongosh||Shell MongoDB (client seul)

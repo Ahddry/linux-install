@@ -1,0 +1,19 @@
+# id|method|target|conditions|description
+semgrep|brew|semgrep||Analyse statique de code
+opengrep|recipe|opengrep||Fork ouvert de Semgrep (installeur officiel, cosign)
+cosign|brew|cosign||Vérification de signatures d'artefacts
+codeql|cask|codeql-bundle||CodeQL CLI + requêtes (licence : open source ou GHAS)
+bandit|uv|bandit||Analyse statique de sécurité Python
+gosec|brew|gosec||Analyse statique de sécurité Go
+bearer|brew|bearer/tap/bearer||Analyse statique, données sensibles
+dependency-check|brew|dependency-check||OWASP Dependency-Check (SCA)
+depscan|uv|owasp-depscan||OWASP dep-scan (SCA, SBOM)
+cdxgen|bun|@cyclonedx/cdxgen||Génération de SBOM CycloneDX
+osv-scanner|brew|osv-scanner||Vulnérabilités des dépendances (base OSV)
+grype|brew|grype||Scanner de vulnérabilités (images, SBOM)
+trivy|brew|trivy||Scanner de vulnérabilités (images, dépôts, IaC)
+gitleaks|brew|gitleaks||Détection de secrets dans le code
+checkov|uv|checkov||Analyse statique d'infrastructure as code
+kics|brew|kics||Analyse statique d'infrastructure as code
+renovate|brew|renovate||Mise à jour automatisée des dépendances
+shellcheck|brew|shellcheck||Analyse statique des scripts shell

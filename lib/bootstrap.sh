@@ -6,16 +6,18 @@
 readonly BOOTSTRAP_APT_PACKAGES="build-essential procps curl file git wget unzip ca-certificates gnupg zsh"
 
 # Tools installed with Homebrew right after it is available (latest versions).
-# bun is installed separately with its official installer (see bootstrap_bun).
-readonly BOOTSTRAP_BREW_TOOLS=(gum uv oh-my-posh)
+# uv and bun use their official installers instead (see bootstrap_user_tools).
+readonly BOOTSTRAP_BREW_TOOLS=(gum oh-my-posh)
 
 # Download an installer script, show its SHA-256, and run it only after
-# confirmation. Nothing is piped straight into a shell.
-# Usage: bootstrap_run_remote_script URL
+# confirmation. Nothing is piped straight into a shell. Extra arguments are
+# passed to the script.
+# Usage: bootstrap_run_remote_script URL [script args...]
 bootstrap_run_remote_script() {
     local url="$1" file hash
+    shift
     if [[ "${DRY_RUN:-0}" == "1" ]]; then
-        log_info "[dry-run] télécharger, afficher le SHA-256 puis exécuter ${url}"
+        log_info "[dry-run] télécharger, afficher le SHA-256 puis exécuter ${url} $*"
         return 0
     fi
     file=$(mktemp "${TMPDIR:-/tmp}/remote-install.XXXXXX")
@@ -30,8 +32,10 @@ bootstrap_run_remote_script() {
         rm -f "$file"
         die "Annulé."
     fi
-    NONINTERACTIVE=1 bash "$file"
+    NONINTERACTIVE=1 bash "$file" "$@"
+    local status=$?
     rm -f "$file"
+    return "$status"
 }
 
 # Install the apt prerequisites after refreshing the package index.
@@ -59,7 +63,7 @@ bootstrap_homebrew() {
     fi
 }
 
-# Install gum, uv and oh-my-posh with Homebrew (latest versions).
+# Install gum and oh-my-posh with Homebrew (latest versions).
 bootstrap_tools() {
     local tool
     for tool in "${BOOTSTRAP_BREW_TOOLS[@]}"; do
@@ -68,17 +72,24 @@ bootstrap_tools() {
     done
 }
 
-# Install bun with its official installer (user-level, ~/.bun, self-updating
-# through `bun upgrade`) so that it never depends on, or gets shadowed by,
-# a Homebrew copy. The installer may append lines to ~/.zshrc itself.
-bootstrap_bun() {
+# Install uv and bun with their official installers (user-level, self-updating
+# through `uv self update` and `bun upgrade`) so that they never depend on, or
+# get shadowed by, a Homebrew copy. PATH edits by the installers are disabled
+# where supported; the managed zsh fragments handle PATH.
+bootstrap_user_tools() {
+    if [[ -x "$HOME/.local/bin/uv" ]]; then
+        log_ok "uv déjà présent : $HOME/.local/bin/uv"
+    else
+        UV_NO_MODIFY_PATH=1 bootstrap_run_remote_script "https://astral.sh/uv/install.sh" \
+            || die "Échec de l'installation de uv"
+    fi
     if [[ -x "$HOME/.bun/bin/bun" ]]; then
         log_ok "bun déjà présent : $HOME/.bun/bin/bun"
     else
-        bootstrap_run_remote_script "https://bun.sh/install"
+        bootstrap_run_remote_script "https://bun.sh/install" || die "Échec de l'installation de bun"
         log_warn "Le script bun peut avoir ajouté des lignes à ~/.zshrc (à vérifier, elles sont redondantes avec 20-paths)"
     fi
-    export PATH="$HOME/.bun/bin:$PATH"
+    export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
 }
 
 # Write the shell fragments (Homebrew env, PATH) and the managed .zshrc block.
@@ -91,7 +102,8 @@ bootstrap_shell_integration() {
 eval "\$(${brew} shellenv)"
 EOF
     shellrc_write_fragment "20-paths" <<'EOF'
-# Deduplicate PATH, then add user-level tool directories (uv tools, bun globals).
+# Deduplicate PATH, then put user-level tool directories (uv tools, bun
+# globals) before Homebrew so that they are never shadowed by a brew copy.
 typeset -U path PATH
 path=("$HOME/.local/bin" "$HOME/.bun/bin" $path)
 EOF
@@ -120,14 +132,14 @@ bootstrap_all() {
     bootstrap_apt
     bootstrap_homebrew
     bootstrap_tools
-    bootstrap_bun
+    bootstrap_user_tools
     bootstrap_shell_integration
     bootstrap_default_shell
     log_ok "Bootstrap terminé. Relancer le terminal puis ./install.sh"
 }
 
-# Upgrade apt packages, Homebrew formulae, uv tools and bun globals to the
-# latest available versions.
+# Upgrade apt packages, Homebrew formulae, uv, bun, rustup and the tools
+# installed through them to the latest available versions.
 upgrade_all() {
     local brew
     run_logged "apt-get update" sudo apt-get update
@@ -138,11 +150,19 @@ upgrade_all() {
         run_logged "brew upgrade" "$brew" upgrade
     fi
     if command -v uv >/dev/null 2>&1; then
+        run_logged "uv self update" uv self update
         run_logged "uv tool upgrade" uv tool upgrade --all
     fi
     if command -v bun >/dev/null 2>&1; then
         run_logged "bun upgrade" bun upgrade
         run_logged "bun update -g" bun update -g
     fi
-    log_ok "Mise à jour terminée"
+    if [[ -x "$HOME/.cargo/bin/rustup" ]]; then
+        run_logged "rustup update" "$HOME/.cargo/bin/rustup" update
+    fi
+    if recipe_opengrep_installed; then
+        log_info "Opengrep : relance de son installeur officiel"
+        recipe_opengrep_install
+    fi
+    log_ok "Mise à jour terminée (Claude Code se met à jour seul, ou : claude update)"
 }

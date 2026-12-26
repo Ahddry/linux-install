@@ -92,17 +92,97 @@ path=("\${HOMEBREW_PREFIX}/opt/${DOTNET_FORMULA}/bin" \$path)
 FRAGMENT
 }
 
-# --- n (Node.js version manager, user-level prefix) --------------------
+# --- n (Node.js version manager, installed with bun) -------------------
 
-recipe_n_installed() { pkg_brew_installed n; }
+recipe_n_installed() { pkg_bun_installed n; }
 
-# Install n with its prefix in ~/.n. The fragment puts ~/.n/bin before the
-# Homebrew directories, so a Node selected with `n` is never shadowed by the
-# Homebrew one (the other Homebrew tools stay reachable).
+# Install n as a bun global with its prefix in ~/.n. The fragment puts
+# ~/.n/bin before the Homebrew directories, so a Node selected with `n` is
+# never shadowed by the Homebrew one (the other Homebrew tools stay reachable).
 recipe_n_install() {
-    pkg_brew_install n || return 1
+    pkg_bun_install n || return 1
     shellrc_write_fragment "30-node-n" <<'FRAGMENT'
 export N_PREFIX="$HOME/.n"
 path=("$N_PREFIX/bin" $path)
 FRAGMENT
+}
+
+# --- Rust (official rustup installer, multiple toolchains) --------------
+
+recipe_rust_installed() { [[ -x "$HOME/.cargo/bin/rustup" ]]; }
+
+# Install rustup without touching shell files, then expose ~/.cargo/bin.
+recipe_rust_install() {
+    bootstrap_run_remote_script "https://sh.rustup.rs" -y --no-modify-path || return 1
+    shellrc_write_fragment "30-rust" <<'FRAGMENT'
+path=("$HOME/.cargo/bin" $path)
+FRAGMENT
+}
+
+# --- Opengrep (official installer, cosign-verified) ---------------------
+
+recipe_opengrep_installed() { [[ -x "$HOME/.opengrep/cli/latest/opengrep" ]]; }
+
+# Install (or update) Opengrep in ~/.opengrep with a link in ~/.local/bin.
+# cosign is installed first so that the signature check is always done.
+recipe_opengrep_install() {
+    pkg_install brew cosign || return 1
+    bootstrap_run_remote_script \
+        "https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh" --verify-signatures
+}
+
+# --- Claude Code (official installer, self-updating) --------------------
+
+recipe_claude_code_installed() { command -v claude >/dev/null 2>&1; }
+
+# Install the latest Claude Code in ~/.local/bin (checksum verified by its
+# own installer).
+recipe_claude_code_install() {
+    bootstrap_run_remote_script "https://claude.ai/install.sh" latest
+}
+
+# --- sandbox-runtime (seccomp filter for the Claude Code sandbox) -------
+
+recipe_claude_sandbox_runtime_installed() {
+    command -v npm >/dev/null 2>&1 \
+        && npm ls -g --depth=0 @anthropic-ai/sandbox-runtime >/dev/null 2>&1
+}
+
+# Install sandbox-runtime with the active npm, as the claude-config README
+# requires. It lives in the global modules of the active Node version.
+recipe_claude_sandbox_runtime_install() {
+    if ! command -v npm >/dev/null 2>&1 && [[ "${DRY_RUN:-0}" != "1" ]]; then
+        log_error "npm introuvable : installer 'node' ou 'n' (puis n lts) avant sandbox-runtime"
+        return 1
+    fi
+    run_logged "npm install -g sandbox-runtime" npm install -g @anthropic-ai/sandbox-runtime
+}
+
+# --- claude-config (personal configuration, cloned but never applied) ---
+
+readonly CLAUDE_CONFIG_REPO="Ahddry/claude-config"
+
+# Print the clone destination (override with CLAUDE_CONFIG_DIR).
+claude_config_dir() { printf '%s' "${CLAUDE_CONFIG_DIR:-$HOME/code/projets/claude-config}"; }
+
+recipe_claude_config_installed() { [[ -d "$(claude_config_dir)/.git" ]]; }
+
+# Create the dedicated npm cache and clone the private configuration
+# repository with gh. The configuration is NOT applied: run its own
+# install.sh (preview), then install.sh --apply, yourself.
+recipe_claude_config_install() {
+    local dest
+    dest=$(claude_config_dir)
+    run_logged "npm cache dir" mkdir -p "$HOME/.cache/claude-code/npm" || return 1
+    if [[ "${DRY_RUN:-0}" != "1" ]] && ! command -v gh >/dev/null 2>&1; then
+        log_error "gh introuvable : l'installer (entrée utils) puis lancer 'gh auth login'"
+        return 1
+    fi
+    if [[ "${DRY_RUN:-0}" != "1" ]] && ! gh auth status >/dev/null 2>&1; then
+        log_error "gh n'est pas authentifié : lancer 'gh auth login' puis relancer"
+        return 1
+    fi
+    run_logged "mkdir $(dirname "$dest")" mkdir -p "$(dirname "$dest")" || return 1
+    run_logged "gh repo clone ${CLAUDE_CONFIG_REPO}" gh repo clone "$CLAUDE_CONFIG_REPO" "$dest" || return 1
+    log_info "Config clonée dans ${dest} : lancer ./install.sh (aperçu) puis ./install.sh --apply"
 }

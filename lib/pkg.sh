@@ -46,8 +46,13 @@ brew_bin() {
 
 # --- apt ----------------------------------------------------------------
 
-# Check whether a Debian package is installed.
-pkg_apt_installed() { dpkg -s "$1" >/dev/null 2>&1; }
+# Check whether every listed Debian package is installed.
+pkg_apt_installed() {
+    local package
+    for package in $1; do
+        dpkg -s "$package" >/dev/null 2>&1 || return 1
+    done
+}
 
 # Install Debian packages (target may hold several space-separated names).
 pkg_apt_install() {
@@ -74,6 +79,26 @@ pkg_brew_install() {
         brew="brew"
     fi
     run_logged "brew install $1" "$brew" install "$1"
+}
+
+# --- cask (Homebrew casks that ship Linux builds) ----------------------
+
+# Check whether a Homebrew cask is installed.
+pkg_cask_installed() {
+    local brew
+    brew=$(brew_bin)
+    [[ -n "$brew" ]] && "$brew" list --cask "${1##*/}" >/dev/null 2>&1
+}
+
+# Install a Homebrew cask (only casks with a Linux variation work).
+pkg_cask_install() {
+    local brew
+    brew=$(brew_bin)
+    if [[ -z "$brew" ]]; then
+        [[ "${DRY_RUN:-0}" == "1" ]] || die "Homebrew introuvable (lancer le bootstrap d'abord)"
+        brew="brew"
+    fi
+    run_logged "brew install --cask $1" "$brew" install --cask "$1"
 }
 
 # --- uv (Python tools, replaces pip/pipx) -------------------------------

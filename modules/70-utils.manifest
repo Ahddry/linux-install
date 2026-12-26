@@ -1,4 +1,8 @@
 # id|method|target|conditions|description
 fd|brew|fd||Remplaçant moderne de find
 tldr|brew|tlrc||Pages man simplifiées (client tlrc)
+jq|brew|jq||Traitement de JSON en ligne de commande
+scc|brew|scc||Compteur de lignes de code
+gh|brew|gh||CLI GitHub
+shfmt|brew|shfmt||Formateur de scripts shell
 wtfis|uv|wtfis||Analyse DNS et domaines

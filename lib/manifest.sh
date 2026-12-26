@@ -49,6 +49,7 @@ conditions_hold() {
 manifest_load_file() {
     local file="$1" category id method target conditions description lineno=0
     category=$(basename "$file" .manifest)
+    category="${category#[0-9][0-9]-}"
 
     while IFS='|' read -r id method target conditions description || [[ -n "$id" ]]; do
         lineno=$((lineno + 1))
