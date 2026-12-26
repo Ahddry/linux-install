@@ -15,7 +15,9 @@ ui_menu_lines() {
 # Usage: ui_select_ids
 ui_select_ids() {
     command -v gum >/dev/null 2>&1 || die "gum est requis pour le menu (utiliser --only ou --profile sinon)"
-    [[ -t 0 && -t 1 ]] || die "Pas de terminal interactif (utiliser --only ou --profile)"
+    # stdout is a pipe here (the caller captures the ids), so test stdin and
+    # stderr: gum draws its menu on the terminal, not on the captured stdout.
+    [[ -t 0 && -t 2 ]] || die "Pas de terminal interactif (utiliser --only ou --profile)"
 
     local selection line
     selection=$(ui_menu_lines | gum choose --no-limit --height 25 \
