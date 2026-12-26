@@ -7,7 +7,7 @@
         {
           "background": "#2fb580",
           "background_templates": [
-            "{{ if gt .Code 0 }}#ef5350{{ end }}"
+            "{{ if gt .Code 0 }}#ef5350{{ else }}#2fb580{{ end }}"
           ],
           "foreground": "#111111",
           "leading_diamond": "\u256d\u2500\ue0b6",
@@ -60,7 +60,7 @@
           "background": "#303030",
           "foreground": "#2fb580",
           "foreground_templates": [
-            "{{ if gt .Code 0 }}#ef5350{{ end }}"
+            "{{ if gt .Code 0 }}#ef5350{{ else }}#2fb580{{ end }}"
           ],
           "trailing_diamond": "\ue0b4",
           "properties": {
@@ -138,7 +138,7 @@
         {
           "background": "#e1e8e9",
           "foreground": "#055b9c",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "\ue798 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
@@ -147,7 +147,7 @@
         {
           "background": "#ffffff",
           "foreground": "#ce092f",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "\ue753 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
@@ -156,7 +156,7 @@
         {
           "background": "#ffffff",
           "foreground": "#de1f84",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "\u03b1 {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
@@ -165,7 +165,7 @@
         {
           "background": "#1e293b",
           "foreground": "#ffffff",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "{{ if .Error }}{{ .Error }}{{ else }}Nx {{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
@@ -174,7 +174,7 @@
         {
           "background": "#945bb3",
           "foreground": "#359a25",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "<#ca3c34>\ue624</> {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
           "trailing_diamond": "\ue0b4 ",
@@ -213,7 +213,7 @@
           "leading_diamond": "\ue0b6",
           "style": "diamond",
           "template": "\uf308 {{.Context}}{{if .Namespace}} :: {{.Namespace}}{{end}}",
-          "trailing_diamond": "\ue0b4",
+          "trailing_diamond": "\ue0b4 ",
           "type": "kubectl"
         },
         {
@@ -225,7 +225,6 @@
             "{{if eq \"Full\" .State.String}}#2fb580{{end}}"
           ],
           "foreground": "#262626",
-          "powerline_symbol": "\ue0b2",
           "properties": {
             "charged_icon": "\uf240 ",
             "charging_icon": "\ueea1 ",
@@ -233,7 +232,7 @@
             "not_charging_icon": "\ueea1 "
           },
           "style": "diamond",
-          "leading_diamond": " \ue0b6",
+          "leading_diamond": "\ue0b6",
           "trailing_diamond": "\ue0b4 ",
           "template": " {{ if not .Error }}{{ .Icon }}{{ .Percentage }}{{ end }}{{ .Error }}\uf295 ",
           "type": "battery"
@@ -247,15 +246,14 @@
           },
           "style": "diamond",
           "template": " {{ .FormattedMs }} \uf252 ",
-          "invert_powerline": true,
           "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4 ",
           "type": "executiontime"
         },
         {
           "background": "#7989ec",
           "foreground": "#ffffff",
-          "invert_powerline": true,
-          "leading_diamond": "\ue0b2",
+          "leading_diamond": "\ue0b6",
           "properties": {
             "time_format": "15:04:05"
           },
@@ -274,7 +272,7 @@
         {
           "foreground": "#2fb580",
           "foreground_templates": [
-            "{{ if gt .Code 0 }}#ef5350{{ end }}"
+            "{{ if gt .Code 0 }}#ef5350{{ else }}#2fb580{{ end }}"
           ],
           "style": "plain",
           "template": "\u2570\u2500\uea9f ",
@@ -287,7 +285,7 @@
   "transient_prompt": {
     "foreground": "#2fb580",
     "foreground_templates": [
-      "{{ if gt .Code 0 }}#ef5350{{ end }}"
+      "{{ if gt .Code 0 }}#ef5350{{ else }}#2fb580{{ end }}"
     ],
     "template": "\u276f "
   },
