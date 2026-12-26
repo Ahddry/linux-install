@@ -199,6 +199,70 @@ pkg_install() {
     "pkg_${method}_install" "$target"
 }
 
+# --- installed-state snapshot (fast menu display) ------------------------
+# One query per package manager instead of one per entry, so the menu can mark
+# every installed tool in a second or two. Read-only; the install path keeps
+# using the exact pkg_<method>_installed checks.
+
+declare -gA SNAP_APT=() SNAP_BREW=() SNAP_CASK=() SNAP_UV=() SNAP_BUN=() SNAP_FLATPAK=()
+
+# Fill an associative array (named by $1) with the lines read on stdin.
+# Usage: _snap_fill ARRAY_NAME < <(command)   (no pipe: it would run in a subshell)
+_snap_fill() {
+    local -n target_set="$1"
+    local name
+    while IFS= read -r name; do
+        # shellcheck disable=SC2034  # target_set is a nameref to the caller's array
+        [[ -n "$name" ]] && target_set["$name"]=1
+    done
+}
+
+# Query every package manager once and remember what is installed.
+pkg_snapshot_build() {
+    local brew
+    SNAP_APT=() SNAP_BREW=() SNAP_CASK=() SNAP_UV=() SNAP_BUN=() SNAP_FLATPAK=()
+    if command -v dpkg-query >/dev/null 2>&1; then
+        # "name ii " lines: keep installed packages, drop the ":arch" suffix.
+        _snap_fill SNAP_APT < <(dpkg-query -W -f='${Package} ${db:Status-Abbrev}\n' 2>/dev/null \
+            | awk '$2 == "ii" {print $1}')
+    fi
+    brew=$(brew_bin)
+    if [[ -n "$brew" ]]; then
+        _snap_fill SNAP_BREW < <("$brew" list --formula -1 2>/dev/null)
+        _snap_fill SNAP_CASK < <("$brew" list --cask -1 2>/dev/null)
+    fi
+    if command -v uv >/dev/null 2>&1; then
+        _snap_fill SNAP_UV < <(uv tool list 2>/dev/null | awk '$1 != "-" {print $1}')
+    fi
+    if command -v bun >/dev/null 2>&1; then
+        # Tree lines such as "├── @scope/name@1.2.3": keep "@scope/name".
+        _snap_fill SNAP_BUN < <(bun pm ls -g 2>/dev/null | sed -n 's/^.*── \(.*\)@[^@]*$/\1/p')
+    fi
+    if command -v flatpak >/dev/null 2>&1; then
+        _snap_fill SNAP_FLATPAK < <(flatpak list --app --columns=application 2>/dev/null)
+    fi
+}
+
+# Tell from the snapshot whether an entry is installed (0 = yes).
+# Usage: pkg_snapshot_installed METHOD TARGET
+pkg_snapshot_installed() {
+    local method="$1" target="$2" package
+    case "$method" in
+        apt)
+            for package in $target; do
+                [[ -n "${SNAP_APT[$package]:-}" ]] || return 1
+            done
+            ;;
+        brew) [[ -n "${SNAP_BREW[${target##*/}]:-}" ]] ;;
+        cask) [[ -n "${SNAP_CASK[${target##*/}]:-}" ]] ;;
+        uv) [[ -n "${SNAP_UV[$target]:-}" ]] ;;
+        bun) [[ -n "${SNAP_BUN[$target]:-}" ]] ;;
+        flatpak) [[ -n "${SNAP_FLATPAK[$target]:-}" ]] ;;
+        bin | recipe) "pkg_${method}_installed" "$target" ;;
+        *) return 1 ;;
+    esac
+}
+
 # --- flatpak (sandboxed desktop apps) -----------------------------------
 
 # Check whether a Flatpak application is installed.
