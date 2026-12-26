@@ -61,29 +61,48 @@ recipe_gcloud_install() {
     pkg_apt_install google-cloud-cli
 }
 
-# --- OpenJDK (Homebrew, keg-only: needs PATH) --------------------------
+# --- OpenJDK 25 LTS (Homebrew, versioned formula = keg-only) -----------
 
-recipe_openjdk_installed() { pkg_brew_installed openjdk; }
+readonly OPENJDK_FORMULA="openjdk@25"
 
-# Install the latest OpenJDK and expose it in PATH through a zsh fragment.
+recipe_openjdk_installed() { pkg_brew_installed "$OPENJDK_FORMULA"; }
+
+# Install the OpenJDK LTS and expose it in PATH through a zsh fragment.
 recipe_openjdk_install() {
-    pkg_brew_install openjdk || return 1
-    shellrc_write_fragment "30-java" <<'EOF'
-# OpenJDK from Homebrew is keg-only: expose its binaries explicitly.
-path=("${HOMEBREW_PREFIX}/opt/openjdk/bin" $path)
-EOF
+    pkg_brew_install "$OPENJDK_FORMULA" || return 1
+    shellrc_write_fragment "30-java" <<FRAGMENT
+# Versioned Homebrew formulae are keg-only: expose the binaries explicitly.
+path=("\${HOMEBREW_PREFIX}/opt/${OPENJDK_FORMULA}/bin" \$path)
+FRAGMENT
+}
+
+# --- .NET 10 LTS (Homebrew, versioned formula = keg-only) ---------------
+
+readonly DOTNET_FORMULA="dotnet@10"
+
+recipe_dotnet_installed() { pkg_brew_installed "$DOTNET_FORMULA"; }
+
+# Install the .NET SDK LTS and expose it (PATH and DOTNET_ROOT, as in the
+# formula caveats).
+recipe_dotnet_install() {
+    pkg_brew_install "$DOTNET_FORMULA" || return 1
+    shellrc_write_fragment "30-dotnet" <<FRAGMENT
+export DOTNET_ROOT="\${HOMEBREW_PREFIX}/opt/${DOTNET_FORMULA}/libexec"
+path=("\${HOMEBREW_PREFIX}/opt/${DOTNET_FORMULA}/bin" \$path)
+FRAGMENT
 }
 
 # --- n (Node.js version manager, user-level prefix) --------------------
 
 recipe_n_installed() { pkg_brew_installed n; }
 
-# Install n and point its prefix to ~/.local, so that `n <version>` needs no
-# sudo and the selected Node takes precedence over the Homebrew one.
+# Install n with its prefix in ~/.n. The fragment puts ~/.n/bin before the
+# Homebrew directories, so a Node selected with `n` is never shadowed by the
+# Homebrew one (the other Homebrew tools stay reachable).
 recipe_n_install() {
     pkg_brew_install n || return 1
-    shellrc_write_fragment "30-node-n" <<'EOF'
-# n installs Node versions under ~/.local (first in PATH, see 20-paths).
-export N_PREFIX="$HOME/.local"
-EOF
+    shellrc_write_fragment "30-node-n" <<'FRAGMENT'
+export N_PREFIX="$HOME/.n"
+path=("$N_PREFIX/bin" $path)
+FRAGMENT
 }

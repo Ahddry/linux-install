@@ -1,5 +1,5 @@
 # id|method|target|conditions|description
-azure-cli|brew|azure-cli||Azure CLI
+azure-cli|uv|azure-cli||Azure CLI (PyPI, isolé par uv)
 aws-cli|brew|awscli||AWS CLI v2
 gcloud|recipe|gcloud||Google Cloud CLI (dépôt officiel)
 terraform|brew|hashicorp/tap/terraform||Terraform (tap HashiCorp)

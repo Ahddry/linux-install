@@ -1,4 +1,4 @@
 # id|method|target|conditions|description
 fd|brew|fd||Remplaçant moderne de find
-tldr|brew|tldr||Pages man simplifiées
+tldr|brew|tlrc||Pages man simplifiées (client tlrc)
 wtfis|uv|wtfis||Analyse DNS et domaines

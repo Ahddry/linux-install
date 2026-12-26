@@ -50,6 +50,7 @@ detect_environment() {
         HAS_GUI=0
     fi
 
+    # shellcheck disable=SC2034  # globals are consumed by the other libraries
     readonly OS_ID OS_LIKE OS_VERSION ARCH IS_WSL HAS_GUI
 }
 

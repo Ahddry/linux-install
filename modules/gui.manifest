@@ -2,4 +2,3 @@
 vscode|recipe|vscode|gui|Visual Studio Code (dépôt Microsoft)
 firefox|recipe|firefox|gui|Firefox (dépôt Mozilla, pas le snap)
 vlc|apt|vlc|gui|Lecteur multimédia VLC
-spotify|flatpak|com.spotify.Client|gui|Spotify (Flatpak)

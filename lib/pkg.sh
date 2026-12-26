@@ -80,7 +80,7 @@ pkg_brew_install() {
 
 # Check whether a uv tool is installed.
 pkg_uv_installed() {
-    command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | grep -q "^$1 "
+    command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | awk '{print $1}' | grep -qxF -- "$1"
 }
 
 # Install a Python CLI as an isolated uv tool.
@@ -95,7 +95,7 @@ pkg_uv_install() {
 
 # Check whether a global bun package is installed.
 pkg_bun_installed() {
-    command -v bun >/dev/null 2>&1 && bun pm ls -g 2>/dev/null | grep -q " $1@"
+    command -v bun >/dev/null 2>&1 && bun pm ls -g 2>/dev/null | grep -qF -- "── $1@"
 }
 
 # Install a JavaScript CLI globally with bun.

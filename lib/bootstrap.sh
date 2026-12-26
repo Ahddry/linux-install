@@ -6,8 +6,8 @@
 readonly BOOTSTRAP_APT_PACKAGES="build-essential procps curl file git wget unzip ca-certificates gnupg zsh"
 
 # Tools installed with Homebrew right after it is available (latest versions).
-# oh-my-posh, bun: official taps (core formula availability not verified).
-readonly BOOTSTRAP_BREW_TOOLS=(gum uv oven-sh/bun/bun jandedobbeleer/oh-my-posh/oh-my-posh)
+# bun is installed separately with its official installer (see bootstrap_bun).
+readonly BOOTSTRAP_BREW_TOOLS=(gum uv oh-my-posh)
 
 # Download an installer script, show its SHA-256, and run it only after
 # confirmation. Nothing is piped straight into a shell.
@@ -59,13 +59,26 @@ bootstrap_homebrew() {
     fi
 }
 
-# Install gum, uv, bun and oh-my-posh with Homebrew.
+# Install gum, uv and oh-my-posh with Homebrew (latest versions).
 bootstrap_tools() {
     local tool
     for tool in "${BOOTSTRAP_BREW_TOOLS[@]}"; do
         log_info "Outil de base : ${tool##*/}"
         pkg_install brew "$tool" || die "Échec de l'installation de ${tool##*/}"
     done
+}
+
+# Install bun with its official installer (user-level, ~/.bun, self-updating
+# through `bun upgrade`) so that it never depends on, or gets shadowed by,
+# a Homebrew copy. The installer may append lines to ~/.zshrc itself.
+bootstrap_bun() {
+    if [[ -x "$HOME/.bun/bin/bun" ]]; then
+        log_ok "bun déjà présent : $HOME/.bun/bin/bun"
+    else
+        bootstrap_run_remote_script "https://bun.sh/install"
+        log_warn "Le script bun peut avoir ajouté des lignes à ~/.zshrc (à vérifier, elles sont redondantes avec 20-paths)"
+    fi
+    export PATH="$HOME/.bun/bin:$PATH"
 }
 
 # Write the shell fragments (Homebrew env, PATH) and the managed .zshrc block.
@@ -107,6 +120,7 @@ bootstrap_all() {
     bootstrap_apt
     bootstrap_homebrew
     bootstrap_tools
+    bootstrap_bun
     bootstrap_shell_integration
     bootstrap_default_shell
     log_ok "Bootstrap terminé. Relancer le terminal puis ./install.sh"
@@ -127,6 +141,7 @@ upgrade_all() {
         run_logged "uv tool upgrade" uv tool upgrade --all
     fi
     if command -v bun >/dev/null 2>&1; then
+        run_logged "bun upgrade" bun upgrade
         run_logged "bun update -g" bun update -g
     fi
     log_ok "Mise à jour terminée"

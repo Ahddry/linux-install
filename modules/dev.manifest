@@ -1,12 +1,12 @@
 # id|method|target|conditions|description
 gcc|apt|build-essential||Compilateurs C/C++ et outils de build
-dotnet|brew|dotnet||SDK .NET, dernière version
-openjdk|recipe|openjdk||OpenJDK, dernière version
+dotnet|recipe|dotnet||SDK .NET 10 (LTS)
+openjdk|recipe|openjdk||OpenJDK 25 (LTS)
 go|brew|go||Langage Go
 ruby|brew|ruby||Langage Ruby
-node|brew|node||Node.js, dernière version
+node|brew|node||Node.js (Homebrew, dernière version)
 n|recipe|n||Gestionnaire de versions Node.js (n <version>)
 sqlite|brew|sqlite||SQLite
 mongosh|brew|mongosh||Shell MongoDB (client seul)
 docker|recipe|docker|!wsl|Docker Engine + Compose (dépôt officiel)
-kubectl|brew|kubectl|!wsl|CLI Kubernetes
+kubectl|brew|kubernetes-cli|!wsl|CLI Kubernetes
