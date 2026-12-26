@@ -7,7 +7,7 @@ readonly BOOTSTRAP_APT_PACKAGES="build-essential procps curl file git wget unzip
 
 # Tools installed with Homebrew right after it is available (latest versions).
 # uv and bun use their official installers instead (see bootstrap_user_tools).
-readonly BOOTSTRAP_BREW_TOOLS=(gum oh-my-posh)
+readonly BOOTSTRAP_BREW_TOOLS=(fzf oh-my-posh)
 
 # Download an installer script, show its SHA-256, and run it only after
 # confirmation. Nothing is piped straight into a shell. Extra arguments are
@@ -63,7 +63,7 @@ bootstrap_homebrew() {
     fi
 }
 
-# Install gum and oh-my-posh with Homebrew (latest versions).
+# Install fzf (selection menu) and oh-my-posh with Homebrew (latest versions).
 bootstrap_tools() {
     local tool
     for tool in "${BOOTSTRAP_BREW_TOOLS[@]}"; do

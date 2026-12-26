@@ -1,30 +1,46 @@
 #!/usr/bin/env bash
-# Interactive selection menu built on gum. Falls back to an error message
-# when gum is missing or no terminal is attached.
-
-# Build the menu lines "id : description", grouped by category order.
-# Usage: ui_menu_lines
-ui_menu_lines() {
-    local i
-    for i in "${!M_ID[@]}"; do
-        printf '%s : [%s] %s\n' "${M_ID[$i]}" "${M_CATEGORY[$i]}" "${M_DESC[$i]}"
-    done
-}
+# Interactive selection menu built on fzf (multi-select, live filter, preview
+# pane). Sourced by install.sh.
 
 # Ask the user which entries to install and print the chosen ids, one per line.
+# Categories are separated by non-selectable header lines; the preview pane
+# shows the description and the details of the entry under the cursor.
 # Usage: ui_select_ids
 ui_select_ids() {
-    command -v gum >/dev/null 2>&1 || die "gum est requis pour le menu (utiliser --only ou --profile sinon)"
-    # stdout is a pipe here (the caller captures the ids), so test stdin and
-    # stderr: gum draws its menu on the terminal, not on the captured stdout.
+    command -v fzf >/dev/null 2>&1 \
+        || die "fzf est requis pour le menu (./install.sh --bootstrap l'installe, ou utiliser --only / --profile)"
+    # stdout is a pipe here (the caller captures the ids): test stdin and
+    # stderr, fzf draws its interface on the terminal.
     [[ -t 0 && -t 2 ]] || die "Pas de terminal interactif (utiliser --only ou --profile)"
 
-    local selection line
-    selection=$(ui_menu_lines | gum choose --no-limit --height 25 \
-        --header "Espace : cocher, Entrée : valider. Rien de coché = tout annuler.") || return 0
+    local bold=$'\033[1m' dim=$'\033[90m' accent=$'\033[96m' reset=$'\033[0m'
+    local menu meta selection line i last_category=""
+    menu=$(mktemp "${TMPDIR:-/tmp}/menu.XXXXXX")
+    meta=$(mktemp "${TMPDIR:-/tmp}/meta.XXXXXX")
+
+    # menu: "id<TAB>displayed line" ; meta: "id<TAB>category<TAB>method<TAB>target<TAB>description"
+    for i in "${!M_ID[@]}"; do
+        if [[ "${M_CATEGORY[$i]}" != "$last_category" ]]; then
+            last_category="${M_CATEGORY[$i]}"
+            printf '__sep__\t%s── %s ──%s\n' "$accent$bold" "${M_TITLE[$i]}" "$reset" >>"$menu"
+        fi
+        printf '%s\t  %s%-26s%s %s%s%s\n' "${M_ID[$i]}" "$bold" "${M_ID[$i]}" "$reset" "$dim" "${M_DESC[$i]}" "$reset" >>"$menu"
+        printf '%s\t%s\t%s\t%s\t%s\n' "${M_ID[$i]}" "${M_CATEGORY[$i]}" "${M_METHOD[$i]}" "${M_TARGET[$i]}" "${M_DESC[$i]}" >>"$meta"
+    done
+
+    selection=$(fzf --multi --ansi --no-sort --delimiter=$'\t' --with-nth=2 \
+        --layout=reverse --height=100% --border=rounded \
+        --prompt='Filtre > ' --marker='✔' --pointer='▶' \
+        --header=$'Tab : cocher / décocher   Ctrl-A : tout cocher   Ctrl-D : tout décocher\nEntrée : valider   Échap : annuler   (taper pour filtrer)' \
+        --bind='ctrl-a:select-all,ctrl-d:deselect-all' \
+        --preview="bash '${ROOT_DIR}/lib/preview.sh' {1} '${meta}' '${ROOT_DIR}/modules/details.txt'" \
+        --preview-window='right,50%,wrap,border-left' <"$menu") || true
+    rm -f "$menu" "$meta"
+
     while IFS= read -r line; do
-        [[ -n "$line" ]] && printf '%s\n' "${line%% : *}"
+        [[ -n "$line" && "${line%%$'\t'*}" != "__sep__" ]] && printf '%s\n' "${line%%$'\t'*}"
     done <<<"$selection"
+    return 0
 }
 
 # Ask a yes/no question. Auto-accepts with --yes or --dry-run, refuses when

@@ -38,9 +38,9 @@ usage() {
     cat <<'EOF'
 Usage: ./install.sh [options]
 
-Sans option : menu interactif (gum) pour choisir les outils à installer.
+Sans option : menu interactif (fzf) pour choisir les outils à installer.
 
-  --bootstrap       prépare la machine (apt, Homebrew, gum, uv, bun, zsh)
+  --bootstrap       prépare la machine (apt, Homebrew, fzf, uv, bun, zsh)
   --upgrade         met à jour apt, Homebrew, uv et bun
   --list            affiche les outils disponibles pour cet environnement
   --only a,b        installe uniquement ces identifiants (sans menu)

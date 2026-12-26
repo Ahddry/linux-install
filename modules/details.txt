@@ -1,0 +1,193 @@
+# Detailed descriptions shown in the selection menu preview pane.
+# Format: a "[id]" line, then free text (one to a few lines). Every id of
+# modules/*.manifest must have a block (checked by tests/check-manifests.sh).
+
+[zoxide]
+Remplace `cd` : il mémorise les répertoires visités et `z nom` y saute directement, même depuis très loin.
+Initialisé par un fragment zsh.
+
+[zsh-autosuggestions]
+Affiche en grisé la fin d'une commande d'après l'historique pendant la frappe. Flèche droite pour l'accepter.
+
+[zsh-syntax-highlighting]
+Colore la ligne en cours de frappe (commande valide, inconnue, chaîne, option) avant même de l'exécuter.
+Doit être chargé en dernier dans la configuration zsh.
+
+[zsh-completions]
+Complétions supplémentaires pour de nombreux outils en ligne de commande.
+
+[zsh-autocomplete]
+Complétion automatique en temps réel, sans appuyer sur Tab.
+Intrusive : elle change le comportement de la complétion, à essayer avant de l'adopter.
+
+[gcc]
+Paquet `build-essential` : compilateurs C et C++, make et en-têtes de la bibliothèque C.
+Nécessaire pour compiler des extensions natives (Python, Node, Ruby). Déjà présent après le bootstrap.
+
+[dotnet]
+SDK .NET 10 (LTS) via la formule versionnée `dotnet@10` de Homebrew, installée hors du PATH par défaut.
+Un fragment zsh ajoute son `bin` au PATH et définit `DOTNET_ROOT`.
+
+[openjdk]
+JDK 25 (LTS) via la formule versionnée `openjdk@25` de Homebrew, installée hors du PATH par défaut.
+Un fragment zsh ajoute son `bin` au PATH. `JAVA_HOME` n'est pas défini.
+
+[go]
+Compilateur et outils du langage Go, dernière version via Homebrew.
+
+[ruby]
+Interpréteur Ruby, dernière version via Homebrew.
+
+[rust]
+Chaîne d'outils Rust (rustc, cargo) installée avec l'installeur officiel rustup, dans `~/.cargo`.
+Permet plusieurs toolchains (`rustup toolchain install ...`) et `rustup update`.
+
+[node]
+Node.js, dernière version via Homebrew. Une version choisie avec `n` passe avant lui dans le PATH, voulu.
+
+[n]
+Gestionnaire de versions de Node.js : `n lts`, `n 20`, `n 18.19.0`. Utile pour ouvrir ou auditer un projet qui exige une version précise.
+Installé avec bun, versions stockées dans `~/.n`, prioritaire sur le Node de Homebrew.
+
+[docker]
+Docker Engine, buildx et le plugin Compose depuis le dépôt officiel Docker, et ajout de ton utilisateur au groupe `docker`.
+Se reconnecter ensuite. Non proposé sous WSL, où Docker Desktop côté Windows fournit la commande.
+
+[kubectl]
+Ligne de commande Kubernetes (formule Homebrew `kubernetes-cli`, la commande reste `kubectl`).
+Non proposé sous WSL, où Docker Desktop côté Windows fournit la commande.
+
+[sqlite]
+Moteur de base SQLite et son shell `sqlite3`.
+
+[mongosh]
+Shell officiel MongoDB (client seul, sans serveur) pour interroger une base locale ou distante.
+
+[semgrep]
+Analyse statique multi-langages : cherche bugs et failles avec des règles YAML. Édition communautaire, utilisable hors ligne avec ses propres règles.
+
+[opengrep]
+Fork ouvert (LGPL-2.1) de Semgrep CE, compatible avec ses règles YAML.
+Installeur officiel avec vérification de signature cosign, dans `~/.opengrep`. Mis à jour par `./install.sh --upgrade`.
+
+[cosign]
+Vérifie les signatures d'artefacts (projet Sigstore). Requis par l'installeur d'Opengrep.
+
+[codeql]
+Moteur d'analyse sémantique de GitHub : CLI et requêtes précompilées (cask `codeql-bundle`).
+Licence : gratuit pour le code open source et la recherche. Le code privé exige GitHub Advanced Security.
+
+[bandit]
+Analyse statique de sécurité pour le code Python (appels dangereux, mots de passe en dur, crypto faible).
+Installé en outil isolé avec uv.
+
+[gosec]
+Analyse statique de sécurité pour le code Go.
+
+[bearer]
+Analyse statique orientée données sensibles : repère les flux de données personnelles et les failles courantes, plusieurs langages.
+
+[dependency-check]
+OWASP Dependency-Check : cherche dans les dépendances des vulnérabilités connues (CVE, base NVD).
+La première exécution télécharge une base volumineuse. Une clé d'API NVD accélère les mises à jour.
+
+[depscan]
+OWASP dep-scan : audit des dépendances à partir d'un projet ou d'un SBOM, avec priorisation par accessibilité du code.
+Installé en outil isolé avec uv (paquet `owasp-depscan`, Python 3.11 ou plus).
+
+[cdxgen]
+Génère un SBOM CycloneDX pour de nombreux écosystèmes (npm, Maven, Python, Go, images...).
+Installé avec bun mais exécuté par Node : garde un Node compatible actif.
+
+[osv-scanner]
+Scanner de Google : compare les dépendances (fichiers de verrouillage, SBOM) à la base de vulnérabilités OSV.dev.
+
+[grype]
+Scanner de vulnérabilités (Anchore) pour images de conteneurs, répertoires et SBOM.
+
+[syft]
+Génère un SBOM (Anchore) depuis une image, un répertoire ou une archive. Compagnon de grype, utilisé par `audit-scan`.
+
+[trivy]
+Scanner polyvalent (Aqua) : vulnérabilités, mauvaises configurations IaC, secrets et licences, sur images, dépôts et systèmes de fichiers.
+
+[gitleaks]
+Détecte les secrets (clés, jetons, mots de passe) dans un dépôt git, son historique ou des fichiers.
+
+[checkov]
+Analyse statique d'infrastructure as code (Terraform, CloudFormation, Kubernetes, Dockerfile...) selon des politiques de sécurité.
+Installé en outil isolé avec uv.
+
+[kics]
+Analyse statique d'infrastructure as code (Checkmarx), nombreux formats, complémentaire de Checkov.
+
+[renovate]
+Mise à jour automatisée des dépendances, exécutable en ligne de commande ou auto-hébergé.
+La formule Homebrew embarque le Node récent qu'il exige : il ne dépend pas de la version choisie avec `n`.
+
+[shellcheck]
+Analyse statique des scripts shell : erreurs de syntaxe, guillemets manquants, pièges classiques.
+
+[claude-code]
+Claude Code, installé avec l'installeur officiel (checksum vérifié) dans `~/.local/bin`, avec mise à jour automatique.
+Si le cask Homebrew `claude-code` est déjà installé, les deux coexistent, `~/.local/bin` passant avant.
+
+[claude-deps]
+Prérequis de la sandbox de Claude Code : `bubblewrap` (isolation), `socat` et `python3` (utilisé par les hooks, `/usr/bin/python3` 3.10 ou plus).
+
+[claude-sandbox-runtime]
+Fournit le filtre seccomp de la sandbox, installé avec `npm install -g`.
+Il vit dans les modules globaux du Node actif : changer de version avec `n` le fait disparaître. Node 22.12 ou plus requis.
+
+[claude-config]
+Crée `~/.cache/claude-code/npm` puis clone ton dépôt privé `Ahddry/claude-config` dans `~/code/projets/claude-config`.
+Ne l'applique pas : lance ensuite `./install.sh` (aperçu) puis `./install.sh --apply` dans ce dépôt. Demande `gh auth login`.
+
+[aws-cli]
+Ligne de commande AWS version 2, via Homebrew.
+
+[azure-cli]
+Ligne de commande Azure, installée en outil isolé avec uv depuis PyPI (elle n'est plus dans homebrew-core).
+
+[gcloud]
+Google Cloud CLI depuis le dépôt apt officiel de Google (paquet `google-cloud-cli`).
+
+[terraform]
+Infrastructure as code HashiCorp, via le tap `hashicorp/tap`. Licence BSL depuis la version 1.6 ; alternative libre : OpenTofu.
+
+[vault]
+Client en ligne de commande de HashiCorp Vault (gestion de secrets), via le tap `hashicorp/tap`. Licence BSL.
+
+[fd]
+Alternative simple et rapide à `find` : respecte `.gitignore`, couleurs, syntaxe courte.
+
+[tldr]
+Exemples de commandes courts et pratiques, à la place des pages `man` (client `tlrc`, commande `tldr`).
+
+[jq]
+Lit, filtre et transforme du JSON en ligne de commande.
+
+[scc]
+Compte rapidement les lignes de code, commentaires et la complexité d'un projet, par langage.
+
+[gh]
+CLI officielle de GitHub : dépôts, pull requests, issues. Requise pour cloner `claude-config` (lancer `gh auth login`).
+
+[shfmt]
+Formateur de scripts shell.
+
+[wtfis]
+Rassemble des informations publiques sur un domaine ou une IP (DNS, whois, réputation).
+Certaines sources demandent une clé d'API (VirusTotal par exemple). Installé en outil isolé avec uv.
+
+[vscode]
+Visual Studio Code depuis le dépôt apt de Microsoft. Sous WSL, la commande `code` de Windows suffit souvent.
+
+[firefox]
+Firefox depuis le dépôt apt de Mozilla, avec priorité sur le paquet d'Ubuntu qui n'installe que le snap.
+
+[vlc]
+Lecteur multimédia VLC, via apt.
+
+[add_dir_to_path]
+Script `add_dir_to_path <dossier>` : ajoute un dossier au PATH de zsh de façon permanente, sans toucher à `.zshrc` (fragment `50-extra-paths`).

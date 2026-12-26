@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! Conteneurs et données
 docker|recipe|docker|!wsl|Docker Engine + Compose (dépôt officiel)
 kubectl|brew|kubernetes-cli|!wsl|CLI Kubernetes
 sqlite|brew|sqlite||SQLite

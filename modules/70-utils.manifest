@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! Utilitaires
 fd|brew|fd||Remplaçant moderne de find
 tldr|brew|tlrc||Pages man simplifiées (client tlrc)
 jq|brew|jq||Traitement de JSON en ligne de commande

@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! IA
 claude-code|recipe|claude_code||Claude Code (installeur officiel, auto-mise à jour)
 claude-deps|apt|bubblewrap socat python3||Prérequis de la sandbox Claude Code
 claude-sandbox-runtime|recipe|claude_sandbox_runtime||sandbox-runtime via npm (Node actif requis)

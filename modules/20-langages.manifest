@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! Langages et runtimes
 gcc|apt|build-essential||Compilateurs C/C++ et outils de build
 dotnet|recipe|dotnet||SDK .NET 10 (LTS)
 openjdk|recipe|openjdk||OpenJDK 25 (LTS)

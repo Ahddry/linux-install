@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! Shell
 zoxide|brew|zoxide||cd intelligent qui apprend tes répertoires
 zsh-autosuggestions|brew|zsh-autosuggestions||Suggestions de commandes depuis l'historique
 zsh-syntax-highlighting|brew|zsh-syntax-highlighting||Coloration syntaxique de la ligne de commande

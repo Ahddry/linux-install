@@ -1,4 +1,5 @@
 # id|method|target|conditions|description
+#! Sécurité
 semgrep|brew|semgrep||Analyse statique de code
 opengrep|recipe|opengrep||Fork ouvert de Semgrep (installeur officiel, cosign)
 cosign|brew|cosign||Vérification de signatures d'artefacts

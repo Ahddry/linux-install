@@ -42,5 +42,23 @@ for i in "${!M_ID[@]}"; do
     fi
 done
 
+# Every id of every manifest (whatever the environment) needs a details block.
+mapfile -t all_ids < <(awk -F'|' '/^#/ || NF < 5 {next} {print $1}' "$ROOT_DIR"/modules/*.manifest | sort -u)
+mapfile -t detail_ids < <(sed -n 's/^\[\(.*\)\]$/\1/p' "$ROOT_DIR/modules/details.txt" | sort -u)
+all_list=$(printf '%s\n' "${all_ids[@]}")
+detail_list=$(printf '%s\n' "${detail_ids[@]}")
+for id in "${all_ids[@]}"; do
+    if ! grep -qxF -- "$id" <<<"$detail_list"; then
+        log_error "${id} : description détaillée manquante dans modules/details.txt"
+        errors=$((errors + 1))
+    fi
+done
+for id in "${detail_ids[@]}"; do
+    if ! grep -qxF -- "$id" <<<"$all_list"; then
+        log_error "${id} : bloc de details.txt sans entrée de manifeste"
+        errors=$((errors + 1))
+    fi
+done
+
 log_info "WSL=${IS_WSL} GUI=${HAS_GUI} : ${#M_ID[@]} entrées, ${errors} erreur(s)"
 [[ "$errors" -eq 0 ]]

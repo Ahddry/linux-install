@@ -9,12 +9,14 @@
 # - conditions  comma-separated: wsl, !wsl, gui, !gui (empty = always)
 # - description short text shown in the selection menu
 #
-# Lines starting with '#' and blank lines are ignored. The category is the
+# A line "#! Title" sets the category title shown in the menu.
+# Other lines starting with '#' and blank lines are ignored. The category is the
 # manifest file name without extension.
 
 # Parallel arrays filled by manifest_load_all (index = entry number).
 M_ID=()
 M_CATEGORY=()
+M_TITLE=()
 M_METHOD=()
 M_TARGET=()
 M_DESC=()
@@ -47,12 +49,17 @@ conditions_hold() {
 # Parse one manifest file and append its applicable entries to the arrays.
 # Usage: manifest_load_file path
 manifest_load_file() {
-    local file="$1" category id method target conditions description lineno=0
+    local file="$1" category title id method target conditions description lineno=0
     category=$(basename "$file" .manifest)
     category="${category#[0-9][0-9]-}"
+    title="$category"
 
     while IFS='|' read -r id method target conditions description || [[ -n "$id" ]]; do
         lineno=$((lineno + 1))
+        if [[ "$id" == "#! "* ]]; then
+            title="${id#"#! "}"
+            continue
+        fi
         [[ -z "$id" || "$id" == \#* ]] && continue
         if [[ -z "$method" || -z "$target" || -z "$description" ]]; then
             die "${file}:${lineno}: ligne invalide (5 champs attendus)"
@@ -60,6 +67,7 @@ manifest_load_file() {
         conditions_hold "$conditions" || continue
         M_ID+=("$id")
         M_CATEGORY+=("$category")
+        M_TITLE+=("$title")
         M_METHOD+=("$method")
         M_TARGET+=("$target")
         M_DESC+=("$description")
