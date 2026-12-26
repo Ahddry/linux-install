@@ -3,6 +3,9 @@
 # flag read by 60-completion.zsh.
 _li_autocomplete="${HOMEBREW_PREFIX:-}/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
 if [[ -n "${HOMEBREW_PREFIX:-}" && -r "$_li_autocomplete" ]]; then
+    # The plugin records visited directories in this folder but does not create
+    # it, which makes every chpwd (for example `z`) print a "no such file" error.
+    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/zsh"
     source "$_li_autocomplete"
     _li_autocomplete_loaded=1
 fi
