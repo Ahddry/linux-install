@@ -126,6 +126,10 @@ install_selection() {
             unknown+=("$id")
             continue
         fi
+        if [[ "${M_METHOD[$idx]}" == "bootstrap" ]]; then
+            log_debug "${id} : installé par --bootstrap, ignoré"
+            continue
+        fi
         log_info "${id} : ${M_DESC[$idx]}"
         if pkg_install "${M_METHOD[$idx]}" "${M_TARGET[$idx]}"; then
             done_ids+=("$id")

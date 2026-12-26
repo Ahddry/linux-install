@@ -131,6 +131,14 @@ pkg_bun_install() {
     run_logged "bun add -g $1" bun add -g "$1"
 }
 
+# --- bootstrap (base tools installed by --bootstrap, display only) ------
+
+# Base tools are always considered present: --bootstrap installs them.
+pkg_bootstrap_installed() { return 0; }
+
+# Never called through the menu (install_selection skips these entries).
+pkg_bootstrap_install() { return 0; }
+
 # --- dispatcher ---------------------------------------------------------
 
 # Install one manifest entry, skipping it when already present.

@@ -17,7 +17,11 @@ IFS=$'\t' read -r _ category method target description <<<"$line"
 
 printf '%s%s%s  %s[%s]%s\n\n' "$bold" "$id" "$reset" "$dim" "$category" "$reset"
 printf '%s\n\n' "$description"
-printf '%sInstallation : %s (%s)%s\n\n' "$dim" "$method" "$target" "$reset"
+if [[ "$method" == "bootstrap" ]]; then
+    printf '%sInstallé par ./install.sh --bootstrap (non sélectionnable ici)%s\n\n' "$dim" "$reset"
+else
+    printf '%sInstallation : %s (%s)%s\n\n' "$dim" "$method" "$target" "$reset"
+fi
 
 text=$(awk -v id="$id" '
     /^\[.*\]$/ { current = substr($0, 2, length($0) - 2); next }

@@ -2,6 +2,41 @@
 # Format: a "[id]" line, then free text (one to a few lines). Every id of
 # modules/*.manifest must have a block (checked by tests/check-manifests.sh).
 
+[socle-apt]
+Paquets système installés avec apt par le bootstrap : build-essential, procps, curl, file, git, wget, unzip, ca-certificates, gnupg.
+Homebrew a besoin de build-essential, procps, curl, file et git. `unzip` sert à l'installeur de bun, `gnupg` à vérifier les empreintes des clés des dépôts apt.
+`zsh` est installé par la même étape mais décrit à part.
+
+[zsh]
+Shell par défaut de la configuration. Le bootstrap propose `chsh` pour le définir comme shell de connexion (avec confirmation).
+Ta configuration n'est jamais écrasée : un bloc balisé à la fin de `~/.zshrc` charge les fragments de `~/.config/linux-install/zsh/`, un fichier par outil.
+
+[homebrew]
+Homebrew pour Linux (dans `/home/linuxbrew/.linuxbrew`) : gestionnaire de paquets utilisateur, sans sudo, avec des versions récentes.
+Son installeur officiel est téléchargé, son SHA-256 affiché, et il n'est exécuté qu'après confirmation.
+Il fournit la plupart des outils en ligne de commande de ce menu. `./install.sh --upgrade` lance `brew update` puis `brew upgrade`.
+Un fragment zsh (`10-homebrew`) l'ajoute au PATH. Le script désactive la télémétrie de brew pour ses propres appels (`HOMEBREW_NO_ANALYTICS`).
+
+[fzf]
+Moteur de sélection en ligne de commande (licence MIT) : c'est lui qui affiche ce menu, avec le filtre, les cases et ce panneau.
+Installé avec Homebrew. Aucune intégration au shell n'est ajoutée pour l'instant.
+
+[oh-my-posh]
+Moteur de prompt (thème du terminal) : affiche le dossier, la branche git, l'état de la batterie, les environnements actifs, etc.
+Installé avec Homebrew. Le thème personnalisé et son chargement par un fragment zsh arrivent avec la configuration du shell.
+
+[uv]
+Gestionnaire Python d'Astral : versions de Python (`uv python install`), projets (`uv run`, `uv sync`) et outils isolés (`uv tool install`).
+Remplace pip et pipx dans cette configuration. Utilisé ici pour bandit, checkov, depscan, azure-cli et wtfis.
+Installé avec son installeur officiel (hash affiché, confirmation) dans `~/.local/bin`, jamais masqué par une copie de Homebrew.
+Mise à jour par `uv self update`, lancée par `./install.sh --upgrade`.
+
+[bun]
+Runtime JavaScript et gestionnaire de paquets (alternative à npm) : `bun add -g outil` installe un outil global dans `~/.bun/bin`.
+Utilisé ici pour `n` et `cdxgen`, indépendamment de la version de Node active.
+Installé avec son installeur officiel (hash affiché, confirmation). Cet installeur ajoute des lignes à `~/.zshrc`, redondantes avec les fragments : à nettoyer à la main.
+Mise à jour par `bun upgrade`, lancée par `./install.sh --upgrade`.
+
 [zoxide]
 Remplace `cd` : il mémorise les répertoires visités et `z nom` y saute directement, même depuis très loin.
 Initialisé par un fragment zsh.
@@ -64,69 +99,162 @@ Moteur de base SQLite et son shell `sqlite3`.
 Shell officiel MongoDB (client seul, sans serveur) pour interroger une base locale ou distante.
 
 [semgrep]
-Analyse statique multi-langages : cherche bugs et failles avec des règles YAML. Édition communautaire, utilisable hors ligne avec ses propres règles.
+Analyse statique (SAST) multi-langages fondée sur des règles YAML qui décrivent un motif de code, par exemple « cet appel recevant cette entrée ».
+Détecte injections, désérialisation dangereuse, secrets en dur, mauvaises pratiques cryptographiques, selon les règles chargées.
+Édition communautaire (CE) : gratuite, exécutée en local, le code n'est envoyé nulle part.
+Règles : les tiennes (`--config dossier/`) ou celles du registre public (`--config auto` ou `p/...`), qui demandent le réseau et envoient des métriques sauf `--metrics=off`.
+Usage typique : `semgrep scan --config <règles> <dossier>`, rapport SARIF avec `--sarif`.
+Forces : rapide, règles faciles à écrire, simple à brancher en CI.
+Limites : dans l'édition CE, l'analyse de flux entre fichiers est limitée (réservée à l'offre payante) et les faux positifs existent.
+À compléter avec : opengrep (fork communautaire, mêmes règles) et codeql pour un suivi de flux plus profond.
 
 [opengrep]
-Fork ouvert (LGPL-2.1) de Semgrep CE, compatible avec ses règles YAML.
-Installeur officiel avec vérification de signature cosign, dans `~/.opengrep`. Mis à jour par `./install.sh --upgrade`.
+Fork communautaire (LGPL-2.1) de Semgrep CE, non affilié à Semgrep Inc., compatible avec le format de règles YAML de Semgrep.
+Binaire statique signé avec cosign, installé par le script officiel dans `~/.opengrep/cli/<version>/`, avec un lien dans `~/.local/bin`.
+La vérification de signature est exigée (`--verify-signatures`) : cosign est donc installé avant.
+Règles : le dépôt `opengrep-rules` est archivé depuis fin 2025, prévoir tes propres règles ou des règles au format Semgrep.
+Les règles du registre Semgrep ont leur propre licence : à lire avant de les réutiliser.
+Usage attendu : `opengrep scan --config <règles> <dossier>` (syntaxe à confirmer avec `--help`).
+Mise à jour : `./install.sh --upgrade` relance l'installeur officiel.
+Utilisé par `audit-scan` de ta configuration d'audit.
 
 [cosign]
-Vérifie les signatures d'artefacts (projet Sigstore). Requis par l'installeur d'Opengrep.
+Outil du projet Sigstore pour signer et vérifier des artefacts : images de conteneurs, fichiers, binaires.
+La vérification d'une signature « sans clé » contrôle l'identité du signataire (dépôt GitHub, émetteur OIDC) et pas seulement un hash : `cosign verify-blob --signature ... --certificate ...`.
+Requis ici par l'installeur d'Opengrep, qui vérifie la signature de son binaire.
+Utile aussi en audit pour contrôler la provenance d'une image ou d'un binaire téléchargé, quand son éditeur publie des signatures (`cosign verify <image>`).
+Il prouve l'origine d'un artefact, pas qu'il est exempt de vulnérabilités.
 
 [codeql]
-Moteur d'analyse sémantique de GitHub : CLI et requêtes précompilées (cask `codeql-bundle`).
-Licence : gratuit pour le code open source et la recherche. Le code privé exige GitHub Advanced Security.
+Moteur d'analyse sémantique de GitHub : le code est transformé en base de données relationnelle, puis interrogé avec des requêtes en langage QL.
+Suit les flux de données entre fonctions et fichiers (taint tracking), d'où des résultats plus profonds que la recherche de motifs.
+Flux typique : `codeql database create db --language=<langage>`, puis `codeql database analyze db <pack> --format=sarif-latest --output=res.sarif`.
+Langages : C/C++, C#, Go, Java/Kotlin, JavaScript/TypeScript, Python, Ruby, Swift et d'autres selon la version.
+Installé avec le cask `codeql-bundle` (CLI et requêtes précompilées, ce que GitHub recommande).
+Limites : lent et gourmand, la plupart des langages compilés demandent de reconstruire le projet pour extraire la base, et la base de requêtes évolue vite.
+Licence : gratuit pour le code open source et la recherche. Le code privé exige une licence GitHub Advanced Security, que tu possèdes.
+À compléter avec : semgrep ou opengrep pour des règles rapides et sur mesure.
 
 [bandit]
-Analyse statique de sécurité pour le code Python (appels dangereux, mots de passe en dur, crypto faible).
-Installé en outil isolé avec uv.
+Analyse statique de sécurité pour Python (projet PyCQA) : parcourt l'arbre syntaxique et applique des vérifications ciblées.
+Détecte `exec` et `eval`, `subprocess` avec `shell=True`, `pickle`, hachages faibles (MD5, SHA1), mots de passe en dur, fichiers temporaires prévisibles, certificats non vérifiés, etc.
+Usage : `bandit -r <dossier>` ; `-ll` ne garde que les gravités moyenne et haute, `-c` pour une configuration.
+Chaque constat a une gravité et une confiance, utiles pour trier les faux positifs.
+Limites : reconnaissance de motifs sans suivi de flux de données, donc des faux positifs et des angles morts.
+Installé en outil isolé avec uv, sans toucher aux projets analysés.
 
 [gosec]
-Analyse statique de sécurité pour le code Go.
+Analyse statique de sécurité pour Go : inspecte l'arbre syntaxique et le code intermédiaire du compilateur.
+Règles G1xx à G6xx : identifiants en dur, chiffrement faible, requêtes SQL construites par concaténation, permissions de fichiers trop larges, usage de `unsafe`, TLS mal configuré, etc.
+Usage : `gosec ./...` depuis la racine du module ; `-fmt sarif` pour un rapport exploitable par d'autres outils.
+Le module doit pouvoir être chargé par la chaîne Go (dépendances résolues).
+Limites : il ne cherche pas les vulnérabilités des dépendances, pour cela utiliser osv-scanner ou grype.
+Chaque règle peut être désactivée localement par un commentaire `#nosec` : à surveiller pendant une revue.
 
 [bearer]
-Analyse statique orientée données sensibles : repère les flux de données personnelles et les failles courantes, plusieurs langages.
+Analyse statique (SAST) orientée données sensibles : repère les types de données personnelles ou confidentielles dans le code et où elles circulent (journaux, services tiers, erreurs).
+Applique aussi des règles de sécurité classiques (famille OWASP Top 10) sur plusieurs langages (JavaScript/TypeScript, Ruby, Java, PHP, Go, Python selon la version).
+Usage : `bearer scan <dossier>` ; rapports JSON, SARIF ou HTML.
+Utile pour un audit de conformité (RGPD) : quelles données personnelles sont manipulées et vers où partent-elles.
+Point d'attention : je n'ai pas vérifié l'état de maintenance actuel du projet, ni la fraîcheur de ses règles.
+Installé depuis le tap officiel `Bearer/homebrew-tap`.
 
 [dependency-check]
-OWASP Dependency-Check : cherche dans les dépendances des vulnérabilités connues (CVE, base NVD).
-La première exécution télécharge une base volumineuse. Une clé d'API NVD accélère les mises à jour.
+OWASP Dependency-Check : analyse de composition logicielle (SCA). Identifie les bibliothèques d'un projet et les rapproche des vulnérabilités connues (CVE, base NVD).
+La correspondance se fait par identifiants CPE : elle peut produire des faux positifs ou manquer des composants mal identifiés.
+Meilleure couverture sur Java et .NET, correcte sur Node.js, Python, Ruby, Go et d'autres selon les analyseurs.
+Usage : `dependency-check --scan <dossier> --format HTML --out rapports/` ; formats JSON, SARIF, CSV aussi disponibles.
+Première exécution : téléchargement d'une base NVD volumineuse, long sans clé d'API (`--nvdApiKey`). Ensuite `--noupdate` permet de travailler hors ligne.
+Les données sont mises en cache localement et à rafraîchir régulièrement.
+À compléter avec : osv-scanner et grype, dont les sources de données sont différentes.
 
 [depscan]
-OWASP dep-scan : audit des dépendances à partir d'un projet ou d'un SBOM, avec priorisation par accessibilité du code.
-Installé en outil isolé avec uv (paquet `owasp-depscan`, Python 3.11 ou plus).
+OWASP dep-scan : audit des dépendances d'un projet ou d'un SBOM, en croisant plusieurs bases de vulnérabilités (avis GitHub, OSV, NVD, etc.).
+Sa particularité est l'analyse d'accessibilité : estimer si le code vulnérable est réellement atteignable depuis ton code, pour prioriser les corrections.
+S'appuie sur cdxgen pour produire le SBOM du projet. Rapports HTML, JSON et formats de sécurité (SARIF, VEX) selon la version.
+Usage : `depscan --src <dossier> --reports-dir rapports/` (syntaxe à confirmer avec `--help`, le projet change vite).
+Demande Python 3.11 ou plus (géré par uv) et télécharge ses bases à la première exécution.
+Remplace l'ancien paquet `appthreat-depscan`, qui n'est plus mis à jour.
+Installé en outil isolé avec uv (paquet `owasp-depscan`).
 
 [cdxgen]
-Génère un SBOM CycloneDX pour de nombreux écosystèmes (npm, Maven, Python, Go, images...).
-Installé avec bun mais exécuté par Node : garde un Node compatible actif.
+Génère un SBOM (inventaire des composants) au format CycloneDX, pour un grand nombre d'écosystèmes : npm, Maven, Gradle, Python, Go, Rust, .NET, images de conteneurs...
+Il comprend le graphe des dépendances en interrogeant les outils du projet (npm, mvn, pip...), donc plus complet que syft sur du code source, mais plus invasif.
+Attention en audit : sur du code non fiable, il peut lancer les gestionnaires de paquets du projet, dont des scripts d'installation. À réserver à un environnement isolé.
+Un binaire `cdxgen-secure` est installé avec le paquet (mode restreint, voir son aide).
+Usage : `cdxgen -o bom.json <dossier>`. Le SBOM alimente ensuite grype, osv-scanner, dependency-check ou depscan.
+Installé avec bun, mais exécuté par Node : garde un Node compatible actif (version 20 ou plus récente).
 
 [osv-scanner]
-Scanner de Google : compare les dépendances (fichiers de verrouillage, SBOM) à la base de vulnérabilités OSV.dev.
+Scanner de Google qui compare les dépendances (fichiers de verrouillage, SBOM, commits git, images) à la base OSV.dev.
+OSV.dev agrège plusieurs sources (avis GitHub, PyPA, RustSec, base des vulnérabilités Go, etc.) et indique les versions corrigées.
+Usage : `osv-scanner scan source -r <dossier>` (version 2.x ; les anciennes versions utilisaient `osv-scanner -r`).
+Par défaut il interroge l'API OSV : le réseau est nécessaire, sauf utilisation d'un mode hors ligne avec bases téléchargées (voir l'aide).
+Propose aussi une aide à la correction pour npm et Maven.
+À compléter avec : grype et dependency-check (autres sources de données).
 
 [grype]
-Scanner de vulnérabilités (Anchore) pour images de conteneurs, répertoires et SBOM.
+Scanner de vulnérabilités d'Anchore pour images de conteneurs, répertoires, archives et SBOM.
+Usage : `grype dir:.`, `grype <image>`, `grype sbom:./bom.json`. Seuil d'échec pour la CI : `--fail-on high`.
+Sa base de vulnérabilités est locale (`grype db update`) : après mise à jour, les scans se font hors ligne.
+Formats de sortie : tableau, JSON, SARIF, CycloneDX.
+Fonctionne avec un SBOM produit par syft ou cdxgen, ou fait lui-même l'inventaire.
+Fournit les corrections disponibles par vulnérabilité et accepte des règles d'ignorance (à contrôler dans un dépôt hostile).
+À compléter avec : osv-scanner (sources différentes), trivy (aussi IaC et secrets).
 
 [syft]
-Génère un SBOM (Anchore) depuis une image, un répertoire ou une archive. Compagnon de grype, utilisé par `audit-scan`.
+Générateur de SBOM d'Anchore à partir d'images de conteneurs, de répertoires ou d'archives.
+Il lit les fichiers déjà présents (verrous, bases de paquets système, binaires) sans lancer les outils du projet : plus sûr que cdxgen sur du code non fiable, mais moins précis sur le graphe de dépendances.
+Usage : `syft dir:. -o cyclonedx-json` ou `syft <image> -o spdx-json`. Formats CycloneDX, SPDX et JSON natif.
+Le SBOM sert d'entrée à grype, osv-scanner ou dependency-check.
+Utilisé par `audit-scan` dans ta configuration d'audit.
+Pas de base de vulnérabilités : il inventorie, il ne juge pas.
 
 [trivy]
-Scanner polyvalent (Aqua) : vulnérabilités, mauvaises configurations IaC, secrets et licences, sur images, dépôts et systèmes de fichiers.
+Scanner polyvalent d'Aqua Security : vulnérabilités (paquets système et dépendances de langages), mauvaises configurations IaC, secrets, licences.
+Cibles : images (`trivy image <nom>`), répertoires (`trivy fs .`), dépôts, clusters Kubernetes, SBOM. Configurations : `trivy config .`.
+Bases téléchargées à la première utilisation et mises à jour ensuite ; `--skip-db-update` pour travailler hors ligne avec une copie locale.
+Sorties : tableau, JSON, SARIF, CycloneDX, SPDX.
+Un seul outil pour plusieurs besoins, mais moins poussé que des outils dédiés : gitleaks pour les secrets, checkov ou kics pour l'IaC, grype pour les vulnérabilités.
+Utile en première passe rapide sur un projet inconnu.
 
 [gitleaks]
-Détecte les secrets (clés, jetons, mots de passe) dans un dépôt git, son historique ou des fichiers.
+Détecteur de secrets (clés d'API, jetons, mots de passe, clés privées) dans un dépôt git, son historique ou de simples fichiers.
+Fonctionne par expressions régulières et entropie, avec de nombreuses règles intégrées, et accepte des règles personnalisées.
+Usage selon la version : `gitleaks git <dépôt>` pour l'historique, `gitleaks dir <dossier>` pour les fichiers (anciennement `gitleaks detect`).
+Rapports JSON, SARIF, CSV ; fichier de référence (baseline) pour ignorer l'existant ; utilisable en hook de pré-commit.
+Un secret trouvé dans l'historique reste exposé même supprimé du code : il faut le révoquer.
+En audit : un dépôt hostile peut fournir son propre `.gitleaks.toml` avec une liste d'exceptions qui cache des résultats. Utilise ta propre configuration (ce que fait `audit-scan`).
+Limites : faux positifs (clés de test), secrets sans motif reconnaissable non détectés.
 
 [checkov]
-Analyse statique d'infrastructure as code (Terraform, CloudFormation, Kubernetes, Dockerfile...) selon des politiques de sécurité.
-Installé en outil isolé avec uv.
+Analyse statique d'infrastructure as code et de configurations, avec des politiques intégrées de sécurité et de conformité.
+Couvre Terraform (HCL et plan), CloudFormation, Kubernetes, Helm, Dockerfile, ARM et Bicep, workflows GitHub Actions, serverless, etc. Détecte aussi des secrets et des dépendances vulnérables.
+Usage : `checkov -d <dossier>` ou `checkov -f <fichier>` ; `--framework` pour restreindre ; sorties CLI, JSON, SARIF.
+Chaque contrôle a un identifiant (CKV_...) que l'on peut ignorer par commentaire dans le code : à vérifier lors d'une revue.
+Fonctionne en local, sans clé d'API de la plateforme commerciale associée.
+Installé en outil isolé avec uv. Complément de kics (autre base de règles).
 
 [kics]
-Analyse statique d'infrastructure as code (Checkmarx), nombreux formats, complémentaire de Checkov.
+Analyse statique d'infrastructure as code (Checkmarx, licence Apache-2.0) : cherche les mauvaises configurations de sécurité avant déploiement.
+Supporte Terraform, CloudFormation, Ansible, Kubernetes, Docker, Helm, Pulumi, OpenAPI et d'autres.
+Ses requêtes sont écrites en Rego (langage d'OPA) : on peut en ajouter pour des règles internes.
+Usage : `kics scan -p <dossier>` ; sorties JSON, SARIF, HTML.
+Si l'outil ne trouve pas ses requêtes après installation, indiquer leur dossier avec `--queries-path`.
+À utiliser avec checkov : les deux n'ont pas exactement les mêmes règles, donc se complètent.
 
 [renovate]
-Mise à jour automatisée des dépendances, exécutable en ligne de commande ou auto-hébergé.
+Robot de mise à jour des dépendances : détecte les versions plus récentes (npm, Maven, Docker, Terraform, GitHub Actions, etc.) et propose les changements sous forme de pull requests.
+Ici, la ligne de commande : `renovate --platform=local` affiche les mises à jour possibles sans toucher au dépôt ; un usage auto-hébergé contre GitHub demande un jeton d'accès (secret à protéger).
+Côté sécurité : appliquer vite les correctifs réduit l'exposition, mais adopter une version à peine publiée est un risque de chaîne d'approvisionnement. Le réglage `minimumReleaseAge` impose un délai avant de proposer une nouvelle version.
 La formule Homebrew embarque le Node récent qu'il exige : il ne dépend pas de la version choisie avec `n`.
 
 [shellcheck]
-Analyse statique des scripts shell : erreurs de syntaxe, guillemets manquants, pièges classiques.
+Analyse statique des scripts shell (sh, bash, dash, ksh) : repère les erreurs de syntaxe et les pièges classiques.
+Exemples : variables non protégées par des guillemets (SC2086), `cd` sans vérification, globbing dangereux, variables non définies, mauvaise lecture de `$@`, injections de commande.
+Usage : `shellcheck script.sh` ; `-x` pour suivre les `source`, `-s bash` pour forcer le dialecte, `-f json` pour un rapport.
+Chaque constat a un code SCxxxx expliqué dans le wiki du projet ; `# shellcheck disable=SCxxxx` le désactive localement.
+Utilisé dans la CI de ce dépôt. En audit, il sert aussi à lire les scripts d'installation et de CI d'un projet tiers.
 
 [claude-code]
 Claude Code, installé avec l'installeur officiel (checksum vérifié) dans `~/.local/bin`, avec mise à jour automatique.

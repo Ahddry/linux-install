@@ -1,0 +1,9 @@
+# id|method|target|conditions|description
+#! Socle (installé par --bootstrap, non sélectionnable)
+socle-apt|bootstrap|apt||Paquets système de base (git, curl, build-essential...)
+zsh|bootstrap|apt||Shell zsh, shell par défaut
+homebrew|bootstrap|brew||Homebrew, gestionnaire de paquets utilisateur
+fzf|bootstrap|brew||Ce menu de sélection
+oh-my-posh|bootstrap|brew||Moteur de prompt du terminal
+uv|bootstrap|installer||Python : versions, outils et projets
+bun|bootstrap|installer||Runtime JavaScript et gestionnaire de paquets

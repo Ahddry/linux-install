@@ -24,7 +24,11 @@ ui_select_ids() {
             last_category="${M_CATEGORY[$i]}"
             printf '__sep__\t%s── %s ──%s\n' "$accent$bold" "${M_TITLE[$i]}" "$reset" >>"$menu"
         fi
-        printf '%s\t  %s%-26s%s %s%s%s\n' "${M_ID[$i]}" "$bold" "${M_ID[$i]}" "$reset" "$dim" "${M_DESC[$i]}" "$reset" >>"$menu"
+        if [[ "${M_METHOD[$i]}" == "bootstrap" ]]; then
+            printf '%s\t  %s· %-24s %s%s\n' "${M_ID[$i]}" "$dim" "${M_ID[$i]}" "${M_DESC[$i]}" "$reset" >>"$menu"
+        else
+            printf '%s\t  %s%-26s%s %s%s%s\n' "${M_ID[$i]}" "$bold" "${M_ID[$i]}" "$reset" "$dim" "${M_DESC[$i]}" "$reset" >>"$menu"
+        fi
         printf '%s\t%s\t%s\t%s\t%s\n' "${M_ID[$i]}" "${M_CATEGORY[$i]}" "${M_METHOD[$i]}" "${M_TARGET[$i]}" "${M_DESC[$i]}" >>"$meta"
     done
 
