@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Single entry point of the Linux environment installer.
-# Usage: ./install.sh [--list] [--dry-run] [--yes] [--verbose]
-#                     [--only id1,id2] [--profile name]
+# Usage: ./install.sh [--bootstrap | --upgrade | --list] [--dry-run] [--yes]
+#                     [--verbose] [--only id1,id2] [--profile name]
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,6 +17,10 @@ source "$ROOT_DIR/lib/manifest.sh"
 source "$ROOT_DIR/lib/pkg.sh"
 # shellcheck source=lib/ui.sh
 source "$ROOT_DIR/lib/ui.sh"
+# shellcheck source=lib/shellrc.sh
+source "$ROOT_DIR/lib/shellrc.sh"
+# shellcheck source=lib/bootstrap.sh
+source "$ROOT_DIR/lib/bootstrap.sh"
 
 DRY_RUN=0
 ASSUME_YES=0
@@ -30,6 +34,8 @@ usage() {
     cat <<'EOF'
 Usage: ./install.sh [options]
 
+  --bootstrap       prépare la machine (apt, Homebrew, gum, uv, bun, zsh)
+  --upgrade         met à jour apt, Homebrew, uv et bun
   --list            affiche les outils disponibles pour cet environnement
   --only a,b        installe uniquement ces identifiants (sans menu)
   --profile nom     installe la liste profiles/<nom>.list (sans menu)
@@ -46,6 +52,8 @@ parse_args() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --list) ACTION="list" ;;
+            --bootstrap) ACTION="bootstrap" ;;
+            --upgrade) ACTION="upgrade" ;;
             --dry-run) DRY_RUN=1 ;;
             --yes | -y) ASSUME_YES=1 ;;
             --verbose | -v) VERBOSE=1 ;;
@@ -140,6 +148,17 @@ main() {
     [[ "$(detect_family)" == "apt" ]] || die "Distribution non supportée : ${OS_ID} (Debian/Ubuntu uniquement)"
     log_info "Environnement : ${OS_ID} ${OS_VERSION} ${ARCH}, WSL=${IS_WSL}, GUI=${HAS_GUI}"
 
+    case "$ACTION" in
+        bootstrap)
+            bootstrap_all
+            return 0
+            ;;
+        upgrade)
+            upgrade_all
+            return 0
+            ;;
+    esac
+
     manifest_load_all "$ROOT_DIR/modules"
     if [[ "$ACTION" == "list" ]]; then
         list_entries
@@ -153,11 +172,8 @@ main() {
         return 0
     fi
 
-    if [[ "$ASSUME_YES" -eq 0 && "$DRY_RUN" -eq 0 && -t 0 ]]; then
-        printf 'À installer : %s\n' "${selected[*]}"
-        read -r -p "Continuer ? [o/N] " answer
-        [[ "$answer" =~ ^[oOyY]$ ]] || die "Annulé."
-    fi
+    printf 'À installer : %s\n' "${selected[*]}"
+    ui_confirm "Continuer ?" || die "Annulé."
 
     install_selection "${selected[@]}"
 }

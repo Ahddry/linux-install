@@ -24,3 +24,16 @@ ui_select_ids() {
         [[ -n "$line" ]] && printf '%s\n' "${line%% : *}"
     done <<<"$selection"
 }
+
+# Ask a yes/no question. Auto-accepts with --yes or --dry-run, refuses when
+# no terminal is attached.
+# Usage: ui_confirm "Question ?"
+ui_confirm() {
+    if [[ "${ASSUME_YES:-0}" == "1" || "${DRY_RUN:-0}" == "1" ]]; then
+        return 0
+    fi
+    [[ -t 0 ]] || return 1
+    local answer
+    read -r -p "$1 [o/N] " answer
+    [[ "$answer" =~ ^[oOyY]$ ]]
+}

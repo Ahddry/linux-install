@@ -61,7 +61,8 @@ pkg_apt_install() {
 pkg_brew_installed() {
     local brew
     brew=$(brew_bin)
-    [[ -n "$brew" ]] && "$brew" list --formula "$1" >/dev/null 2>&1
+    # Strip the tap prefix ("owner/tap/name" -> "name") for the lookup.
+    [[ -n "$brew" ]] && "$brew" list --formula "${1##*/}" >/dev/null 2>&1
 }
 
 # Install a Homebrew formula. Target may be "tap/name" (auto-tapped by brew).
