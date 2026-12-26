@@ -122,6 +122,24 @@ Pour ajouter un répertoire au PATH, utiliser le script installé dans `~/.local
 add_dir_to_path ~/mon/dossier
 ```
 
+## Supprimer un outil
+
+Il n'existe pas encore de commande de désinstallation : on supprime avec le gestionnaire qui a installé l'outil (colonne `méthode` de `modules/*.manifest`, visible aussi avec `--list`).
+
+| Méthode | Suppression |
+|---|---|
+| `brew`, `cask` | `brew uninstall <formule>` |
+| `apt` | `sudo apt-get remove <paquet>` |
+| `uv` | `uv tool uninstall <nom>` |
+| `bun` | `bun remove -g <paquet>` |
+| `flatpak` | `flatpak --user uninstall <id>` |
+| `bin` | `rm ~/.local/bin/<nom>` |
+| `recipe` | au cas par cas (Docker, Rust, Java, `n`, Claude Code, Opengrep...) : suivre la méthode propre à l'outil |
+
+- **Plugins zsh** : ce sont des formules brew (`brew uninstall zsh-autosuggestions`). Le fragment `70-plugins` ne charge un plugin que s'il est présent, donc aucune ligne de `.zshrc` n'est à retirer.
+- **Fragments `30-*`** (Java, .NET, Rust, `n`...) : ils ne sont pas supprimés avec l'outil. Ils sont inoffensifs, mais on peut effacer le fichier correspondant dans `~/.config/linux-install/zsh/`.
+- Un outil supprimé réapparaît dans le menu comme non installé et peut être réinstallé à tout moment.
+
 ## Thème Oh My Posh
 
 Le thème est `config/oh-my-posh/montheme.omp.json`, copié vers `~/.config/oh-my-posh/montheme.omp.json`.

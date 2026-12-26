@@ -8,6 +8,39 @@
 # Avoid Homebrew telemetry calls, even for read-only queries.
 export HOMEBREW_NO_ANALYTICS=1
 
+SPINNER_PID=""
+
+# Show a "work in progress" line so a long silent step does not look frozen.
+# On a terminal it is an animated spinner; otherwise a single text line.
+# Usage: spinner_start description
+spinner_start() {
+    if [[ ! -t 2 ]]; then
+        log_info "${1} (patienter, peut être long)..."
+        return 0
+    fi
+    local parent=$$
+    (
+        local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0
+        # Stop by itself if the installer dies without calling spinner_stop.
+        while kill -0 "$parent" 2>/dev/null; do
+            printf '\r%s %s (patienter, peut être long)' "${frames[i % ${#frames[@]}]}" "$1" >&2
+            i=$((i + 1))
+            sleep 0.1
+        done
+    ) &
+    SPINNER_PID=$!
+}
+
+# Stop the spinner started by spinner_start and clear its line.
+spinner_stop() {
+    if [[ -n "$SPINNER_PID" ]]; then
+        kill "$SPINNER_PID" 2>/dev/null || true
+        wait "$SPINNER_PID" 2>/dev/null || true
+        SPINNER_PID=""
+        printf '\r\033[K' >&2
+    fi
+}
+
 # Run a command, honouring --dry-run. Output goes to a log file and is shown
 # only on failure, so errors are never hidden.
 # Usage: run_logged description command [args...]
@@ -18,10 +51,17 @@ run_logged() {
         log_info "[dry-run] $*"
         return 0
     fi
-    local logfile
+    local logfile status=0
     logfile=$(mktemp "${TMPDIR:-/tmp}/linux-install.XXXXXX")
     log_debug "exec: $*"
-    if "$@" >"$logfile" 2>&1; then
+    # Ask for the sudo password first so the prompt is not mixed with the spinner.
+    if [[ "$1" == "sudo" ]] && ! sudo -n true 2>/dev/null; then
+        sudo -v || return 1
+    fi
+    spinner_start "$description"
+    "$@" >"$logfile" 2>&1 || status=$?
+    spinner_stop
+    if [[ "$status" -eq 0 ]]; then
         rm -f "$logfile"
         return 0
     fi
@@ -113,7 +153,9 @@ pkg_uv_install() {
     if ! command -v uv >/dev/null 2>&1 && [[ "${DRY_RUN:-0}" != "1" ]]; then
         die "uv est requis pour installer '$1' (ajouter uv à la sélection)"
     fi
-    run_logged "uv tool install $1" uv tool install "$1"
+    # Pin a stable Python: uv may otherwise pick a very recent interpreter
+    # (3.15 on Ubuntu 26.04) for which native dependencies have no wheel yet.
+    run_logged "uv tool install $1" uv tool install --python "${UV_TOOL_PYTHON:-3.13}" "$1"
 }
 
 # --- bun (JavaScript tools, replaces npm -g) ----------------------------
