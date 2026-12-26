@@ -13,7 +13,7 @@ ui_select_ids() {
     # stderr, fzf draws its interface on the terminal.
     [[ -t 0 && -t 2 ]] || die "Pas de terminal interactif (utiliser --only ou --profile)"
 
-    local bold=$'\033[1m' dim=$'\033[90m' accent=$'\033[96m' reset=$'\033[0m'
+    local bold=$'\033[1m' dim=$'\033[37m' accent=$'\033[96m' reset=$'\033[0m'
     local menu meta selection line i last_category=""
     menu=$(mktemp "${TMPDIR:-/tmp}/menu.XXXXXX")
     meta=$(mktemp "${TMPDIR:-/tmp}/meta.XXXXXX")
