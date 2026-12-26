@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Add a directory to PATH through the managed zsh fragment 50-extra-paths.
+# Usage: add_dir_to_path <directory>
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage : add_dir_to_path <répertoire>" >&2
+    exit 1
+fi
+if [[ ! -d "$1" ]]; then
+    echo "Erreur : le répertoire '$1' n'existe pas." >&2
+    exit 1
+fi
+
+dir=$(realpath -- "$1")
+fragment="${XDG_CONFIG_HOME:-$HOME/.config}/linux-install/zsh/50-extra-paths.zsh"
+# Single-quote the path for zsh, escaping embedded single quotes.
+quoted="'${dir//\'/\'\\\'\'}'"
+line="path=(${quoted} \$path)"
+
+mkdir -p "$(dirname "$fragment")"
+touch "$fragment"
+if grep -qxF -- "$line" "$fragment"; then
+    echo "'$dir' est déjà dans le PATH géré."
+    exit 0
+fi
+printf '%s\n' "$line" >>"$fragment"
+echo "'$dir' ajouté. Ouvrir un nouveau terminal ou : source ~/.zshrc"

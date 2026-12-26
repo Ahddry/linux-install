@@ -1,0 +1,2 @@
+# id|method|target|conditions|description
+add_dir_to_path|bin|add_dir_to_path||Ajoute un répertoire au PATH zsh (fragment géré)

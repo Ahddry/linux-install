@@ -3,7 +3,7 @@
 # idempotent and installs the latest available versions.
 
 # System packages: Homebrew prerequisites plus zsh and common tools.
-readonly BOOTSTRAP_APT_PACKAGES="build-essential procps curl file git wget unzip ca-certificates zsh"
+readonly BOOTSTRAP_APT_PACKAGES="build-essential procps curl file git wget unzip ca-certificates gnupg zsh"
 
 # Tools installed with Homebrew right after it is available (latest versions).
 # oh-my-posh, bun: official taps (core formula availability not verified).

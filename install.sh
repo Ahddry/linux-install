@@ -17,6 +17,10 @@ source "$ROOT_DIR/lib/manifest.sh"
 source "$ROOT_DIR/lib/pkg.sh"
 # shellcheck source=lib/ui.sh
 source "$ROOT_DIR/lib/ui.sh"
+# shellcheck source=lib/aptrepo.sh
+source "$ROOT_DIR/lib/aptrepo.sh"
+# shellcheck source=lib/recipes.sh
+source "$ROOT_DIR/lib/recipes.sh"
 # shellcheck source=lib/shellrc.sh
 source "$ROOT_DIR/lib/shellrc.sh"
 # shellcheck source=lib/bootstrap.sh

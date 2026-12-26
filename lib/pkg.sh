@@ -123,3 +123,44 @@ pkg_install() {
     fi
     "pkg_${method}_install" "$target"
 }
+
+# --- flatpak (sandboxed desktop apps) -----------------------------------
+
+# Check whether a Flatpak application is installed.
+pkg_flatpak_installed() {
+    command -v flatpak >/dev/null 2>&1 && flatpak info "$1" >/dev/null 2>&1
+}
+
+# Install a Flathub application for the current user (no sudo for the app).
+pkg_flatpak_install() {
+    if ! command -v flatpak >/dev/null 2>&1; then
+        pkg_apt_install flatpak || return 1
+    fi
+    run_logged "flathub remote" flatpak --user remote-add --if-not-exists \
+        flathub https://dl.flathub.org/repo/flathub.flatpakrepo || return 1
+    run_logged "flatpak install $1" flatpak --user install -y flathub "$1"
+}
+
+# --- bin (scripts of this repository, symlinked into ~/.local/bin) -------
+
+# Check whether a repository script is linked in ~/.local/bin.
+pkg_bin_installed() { [[ -L "$HOME/.local/bin/$1" ]]; }
+
+# Link bin/<name> of this repository into ~/.local/bin.
+pkg_bin_install() {
+    [[ -f "$ROOT_DIR/bin/$1" ]] || die "Script introuvable : bin/$1"
+    if [[ "${DRY_RUN:-0}" == "1" ]]; then
+        log_info "[dry-run] ln -s bin/$1 ~/.local/bin/$1"
+        return 0
+    fi
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$ROOT_DIR/bin/$1" "$HOME/.local/bin/$1"
+}
+
+# --- recipe (custom multi-step installs, see lib/recipes.sh) ------------
+
+# Check a recipe through its recipe_<name>_installed function.
+pkg_recipe_installed() { "recipe_${1}_installed"; }
+
+# Run a recipe through its recipe_<name>_install function.
+pkg_recipe_install() { "recipe_${1}_install"; }
