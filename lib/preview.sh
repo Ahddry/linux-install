@@ -9,7 +9,7 @@ set -euo pipefail
 id="${1:-}" meta="${2:-}" details="${3:-}"
 [[ -n "$id" && "$id" != "__sep__" ]] || exit 0
 
-bold=$'\033[1m' dim=$'\033[37m' reset=$'\033[0m'
+bold=$'\033[1m' dim=$'\033[38;2;168;168;168m' reset=$'\033[0m'
 
 line=$(awk -F'\t' -v id="$id" '$1 == id {print; exit}' "$meta")
 [[ -n "$line" ]] || exit 0

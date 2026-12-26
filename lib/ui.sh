@@ -13,7 +13,8 @@ ui_select_ids() {
     # stderr, fzf draws its interface on the terminal.
     [[ -t 0 && -t 2 ]] || die "Pas de terminal interactif (utiliser --only ou --profile)"
 
-    local bold=$'\033[1m' dim=$'\033[37m' accent=$'\033[96m' reset=$'\033[0m'
+    # 24-bit colours: dim text #a8a8a8, category titles #ffca5d.
+    local bold=$'\033[1m' dim=$'\033[38;2;168;168;168m' accent=$'\033[38;2;255;202;93m' reset=$'\033[0m'
     local menu meta selection line i last_category=""
     menu=$(mktemp "${TMPDIR:-/tmp}/menu.XXXXXX")
     meta=$(mktemp "${TMPDIR:-/tmp}/meta.XXXXXX")
@@ -34,7 +35,7 @@ ui_select_ids() {
 
     selection=$(fzf --multi --ansi --no-sort --delimiter=$'\t' --with-nth=2 \
         --layout=reverse --height=100% --border=rounded \
-        --prompt='Filtre > ' --marker='✔' --pointer='▶' \
+        --prompt='Filtre > ' --marker='✔' --pointer='▶' --color='pointer:#2fb580' \
         --header=$'Tab : cocher / décocher   Ctrl-A : tout cocher   Ctrl-D : tout décocher\nEntrée : valider   Échap : annuler   (taper pour filtrer)' \
         --bind='ctrl-a:select-all,ctrl-d:deselect-all' \
         --preview="bash '${ROOT_DIR}/lib/preview.sh' {1} '${meta}' '${ROOT_DIR}/modules/details.txt'" \

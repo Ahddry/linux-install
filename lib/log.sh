@@ -4,7 +4,7 @@
 # Colours are enabled only when stdout is a terminal and NO_COLOR is unset.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
     readonly C_RED=$'\033[31m' C_GREEN=$'\033[32m' C_YELLOW=$'\033[33m'
-    readonly C_BLUE=$'\033[96m' C_GREY=$'\033[37m' C_RESET=$'\033[0m'
+    readonly C_BLUE=$'\033[96m' C_GREY=$'\033[38;2;168;168;168m' C_RESET=$'\033[0m'
 else
     readonly C_RED="" C_GREEN="" C_YELLOW="" C_BLUE="" C_GREY="" C_RESET=""
 fi
