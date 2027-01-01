@@ -9,7 +9,7 @@ gosec|brew|gosec||Analyse statique de sécurité Go
 bearer|brew|bearer/tap/bearer||Analyse statique, données sensibles
 dependency-check|brew|dependency-check||OWASP Dependency-Check (SCA)
 depscan|uv|owasp-depscan||OWASP dep-scan (SCA, SBOM)
-cdxgen|bun|@cyclonedx/cdxgen||Génération de SBOM CycloneDX
+cdxgen|bun|@cdxgen/cdxgen||Génération de SBOM CycloneDX
 osv-scanner|brew|osv-scanner||Vulnérabilités des dépendances (base OSV)
 grype|brew|grype||Scanner de vulnérabilités (images, SBOM)
 syft|brew|syft||Génération de SBOM (images, systèmes de fichiers)

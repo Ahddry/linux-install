@@ -188,7 +188,7 @@ Attention en audit : sur du code non fiable, il peut exécuter des outils de bui
 Un binaire `cdxgen-secure` est installé avec le paquet : il lance cdxgen en mode sécurisé, où l'installation des dépendances est désactivée (variable `CDXGEN_SECURE_MODE=true`). `--install-deps` ou `CDXGEN_INSTALL_DEPS=true` la réactivent ; `--dry-run` (ou `CDXGEN_DRY_RUN=true`) rend l'outil en lecture seule.
 Même en mode sécurisé, la documentation précise que ce n'est pas une protection contre du code malveillant si les installations sont réactivées, et que pip ou `uv pip install` s'exécutent encore pour un fichier requirements.
 Usage : `cdxgen -o bom.json <dossier>`. Le SBOM alimente ensuite grype, osv-scanner, dependency-check ou depscan.
-Installé avec bun, mais exécuté par Node : garde un Node compatible actif (version 20 ou plus récente).
+Installé avec bun, mais exécuté par Node : garde un Node compatible actif (version 24 ou plus récente).
 
 [osv-scanner]
 Scanner de Google qui compare les dépendances (fichiers de verrouillage, SBOM, commits git, images) à la base OSV.dev.
